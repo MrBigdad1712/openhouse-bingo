@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open House Bingo — จอใหญ่คุมเกม</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --color-primary: #2563EB;
+      --color-primary-dark: #1D4ED8;
+      --color-secondary: #7C3AED;
+      --color-accent: #F59E0B;
+      --color-accent-dark: #D97706;
+      --color-bg: #EEF4FF;
+      --color-card: #FFFFFF;
+      --color-text: #0F172A;
+      --color-muted: #475569;
+      --color-border: #D8E6FE;
+      --color-success: #059669;
+      --color-danger: #DC2626;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --shadow-card: 0 12px 32px -12px rgba(37, 99, 235, 0.2);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Chakra Petch', 'Noto Sans Thai', 'Sarabun', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 8% 10%, rgba(124, 58, 237, 0.16), transparent 34%),
+        radial-gradient(circle at 92% 8%, rgba(37, 99, 235, 0.18), transparent 34%),
+        radial-gradient(circle at 82% 88%, rgba(245, 158, 11, 0.15), transparent 36%),
+        var(--color-bg);
+      color: var(--color-text);
+      min-height: 100dvh;
+      line-height: 1.5;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+
+    button {
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.52; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 14px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Top Arcade Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.32);
+    }
+
+    .brand h1 {
+      font-size: 1.42rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      background: linear-gradient(90deg, #0F172A, #1D4ED8 60%, #7C3AED);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.84rem;
+      color: var(--color-muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: #EFF6FF;
+      color: var(--color-primary);
+      border: 1.5px solid #BFDBFE;
+    }
+    .pill.live { background: #ECFDF5; color: #047857; border-color: #6EE7B7; }
+    .pill.warn { background: #FEF3C7; color: #B45309; border-color: #FCD34D; }
+    .pill.purple { background: #F3E8FF; color: #6D28D9; border-color: #D8B4FE; }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 13px;
+      border: 2px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 700;
+      min-height: 42px;
+    }
+    .btn-primary {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--color-primary-dark); }
+    .btn-secondary {
+      background: #F1F5FD;
+      color: var(--color-text);
+      border-color: var(--color-border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #E0E7FF; }
+    .btn-accent {
+      background: linear-gradient(135deg, #FBBF24, #F59E0B);
+      color: #0F172A;
+      box-shadow: 0 6px 14px rgba(245, 158, 11, 0.26);
+    }
+    .btn-accent:hover:not(:disabled) { filter: brightness(1.05); }
+    .btn-danger {
+      background: #FEE2E2;
+      color: #B91C1C;
+      border-color: #FECACA;
+    }
+    .btn-danger:hover:not(:disabled) { background: #FCA5A5; }
+    .btn-active {
+      background: #EEF2FF;
+      color: var(--color-secondary);
+      border-color: #C4B5FD;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(320px, 0.85fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .left-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--color-card);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Caller Hero Game-Show Stage */
+    .stage-card {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(96, 165, 250, 0.25), transparent 55%),
+        radial-gradient(circle at 18% 85%, rgba(167, 139, 250, 0.22), transparent 45%),
+        linear-gradient(155deg, #0B1120 0%, #1E1B4B 50%, #172554 100%);
+      color: #FFFFFF;
+      border: 2px solid #3B82F6;
+      padding: 20px 22px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 44px -15px rgba(30, 58, 138, 0.55);
+    }
+
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .stage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38BDF8, #A78BFA, #FBBF24);
+      transition: width 0.4s ease;
+    }
+
+    .stage-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 760px) {
+      .stage-layout { grid-template-columns: 1fr; }
+    }
+
+    .stage-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 245px;
+      padding: 18px 14px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      position: relative;
+    }
+
+    .caller-ball-ring {
+      padding: 10px;
+      border-radius: 50%;
+      background: rgba(251, 191, 36, 0.16);
+      box-shadow: 0 0 40px rgba(245, 158, 11, 0.32);
+    }
+    .caller-ball-ring.spinning {
+      background: rgba(167, 139, 250, 0.22);
+      box-shadow: 0 0 45px rgba(139, 92, 246, 0.5);
+    }
+
+    .caller-ball {
+      width: 184px;
+      height: 184px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 24%, #FEF9C3, #F59E0B 60%, #B45309 100%);
+      color: #0F172A;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 40px rgba(245, 158, 11, 0.45), inset 0 -10px 20px rgba(0, 0, 0, 0.16);
+      border: 6px solid rgba(255, 255, 255, 0.9);
+    }
+    .caller-ball.spinning {
+      animation: pulseSpin 0.22s infinite alternate ease-in-out;
+      background: radial-gradient(circle at 30% 24%, #E0E7FF, #7C3AED 60%, #4C1D95 100%);
+      color: #FFFFFF;
+      box-shadow: 0 18px 40px rgba(124, 58, 237, 0.55);
+    }
+    .caller-ball.pop-in {
+      animation: popReveal 0.42s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+
+    .caller-letter {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      opacity: 0.9;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+    .caller-number {
+      font-size: 4.2rem;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quiz-prompt-box {
+      max-width: 640px;
+      width: 100%;
+      padding: 20px 24px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 2px solid rgba(255, 255, 255, 0.26);
+    }
+    .quiz-prompt-box.spinning {
+      border-color: #C4B5FD;
+      background: rgba(124, 58, 237, 0.3);
+    }
+    .quiz-prompt-label {
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      color: #FDE68A;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .quiz-prompt-text {
+      font-size: clamp(1.8rem, 3.3vw, 2.85rem);
+      font-weight: 700;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .quiz-answer-reveal {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: #10B981;
+      color: #FFFFFF;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .stage-idle-title {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .stage-idle-desc {
+      color: #CBD5E1;
+      font-size: 1rem;
+      max-width: 460px;
+    }
+
+    /* Recent 3 Strip inside Stage */
+    .recent-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      min-width: 132px;
+    }
+    @media (max-width: 760px) {
+      .recent-rail {
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+    }
+    .recent-rail-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #BFDBFE;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .recent-balls {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      align-items: center;
+    }
+    @media (max-width: 760px) {
+      .recent-balls { flex-direction: row; }
+    }
+    .recent-ball {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 1.08rem;
+      display: grid;
+      place-items: center;
+      font-variant-numeric: tabular-nums;
+      padding: 4px;
+      text-align: center;
+    }
+    .recent-ball.first {
+      background: linear-gradient(145deg, #FBBF24, #F59E0B);
+      color: #0F172A;
+      border-color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.45);
+      transform: scale(1.06);
+    }
+    .recent-ball.quiz-mini {
+      width: auto;
+      min-width: 112px;
+      max-width: 165px;
+      height: auto;
+      min-height: 44px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      padding: 6px 10px;
+      line-height: 1.2;
+    }
+
+    .stage-controls {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+    }
+
+    .btn-draw {
+      font-size: 1.22rem;
+      padding: 13px 30px;
+      min-height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #FBBF24, #F97316);
+      color: #0F172A;
+      font-weight: 700;
+      border: 2px solid #FEF3C7;
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.45);
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .btn-draw:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+
+    .btn-stage-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      min-height: 46px;
+      padding: 9px 15px;
+      border-radius: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-stage-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.22); }
+    .btn-stage-ghost.active { background: #10B981; border-color: #6EE7B7; color: #FFFFFF; }
+
+    /* Master Past-Numbers Board (Kid-friendly Big Display!) */
+    .master-board-card {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--color-muted);
+      flex-wrap: wrap;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .tension-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #FEF3C7, #FFEDD5);
+      border: 2px solid #F59E0B;
+      color: #92400E;
+      font-weight: 700;
+      margin-bottom: 14px;
+      animation: popReveal 0.3s ease;
+    }
+
+    .math-board-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .math-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .math-row-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      color: #FFFFFF;
+      font-size: 1.55rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+    }
+    .math-row-badge.col-M { background: linear-gradient(135deg, #2563EB, #1D4ED8); }
+    .math-row-badge.col-A { background: linear-gradient(135deg, #7C3AED, #6D28D9); }
+    .math-row-badge.col-T { background: linear-gradient(135deg, #059669, #047857); }
+    .math-row-badge.col-H { background: linear-gradient(135deg, #EA580C, #C2410C); }
+
+    .master-number-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+      gap: 8px;
+      flex: 1;
+    }
+    .master-tile {
+      height: 52px;
+      border-radius: 13px;
+      border: 2px solid #E2E8F0;
+      background: #F8FAFC;
+      color: #94A3B8;
+      font-size: 1.24rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: grid;
+      place-items: center;
+      transition: transform 0.22s ease, background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .master-tile.called {
+      background: linear-gradient(145deg, #2563EB, #4F46E5);
+      border-color: #1D4ED8;
+      color: #FFFFFF;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+      transform: translateY(-1px);
+    }
+    .master-tile.latest {
+      background: linear-gradient(145deg, #FBBF24, #F59E0B);
+      border-color: #B45309;
+      color: #0F172A;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35), 0 8px 18px rgba(245, 158, 11, 0.4);
+      transform: scale(1.07);
+      z-index: 2;
+    }
+
+    .quiz-history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .quiz-history-card {
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: #F1F5FD;
+      border: 2px solid #BFDBFE;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .quiz-history-card.latest {
+      background: linear-gradient(135deg, #FEF3C7, #FFFBEB);
+      border-color: #F59E0B;
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.24);
+    }
+    .quiz-history-q {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: #0F172A;
+    }
+    .quiz-history-a {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 2px 9px;
+      border-radius: 8px;
+      background: #2563EB;
+      color: #FFFFFF;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .quiz-history-card.latest .quiz-history-a {
+      background: #D97706;
+    }
+
+    /* Right Sidebar */
+    .sidebar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mini-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .stat-tile {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 16px;
+      padding: 10px 10px;
+      text-align: center;
+      box-shadow: 0 6px 18px -10px rgba(37, 99, 235, 0.16);
+    }
+    .stat-num {
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--color-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-num.gold { color: #D97706; }
+    .stat-num.green { color: #059669; }
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--color-muted);
+      margin-top: 2px;
+    }
+
+    .qr-box {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .qr-img-wrap {
+      width: 136px;
+      height: 136px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      border: 2px solid var(--color-border);
+      padding: 6px;
+      background: #FFFFFF;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .qr-img-wrap img { width: 100%; height: 100%; object-fit: contain; }
+    .qr-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .url-box {
+      font-size: 0.82rem;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      color: #1E293B;
+      overflow-wrap: anywhere;
+      font-weight: 600;
+    }
+
+    /* Winners Card */
+    .winner-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #FEF3C7, #FFFBEB);
+      border: 2px solid #F59E0B;
+      margin-bottom: 8px;
+      animation: popReveal 0.35s ease;
+    }
+    .winner-rank {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #FBBF24, #F59E0B);
+      color: #0F172A;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Player Chips */
+    .players-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+    .player-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .player-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .player-tag.hot {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+      color: #92400E;
+    }
+    .player-tag.won {
+      background: #ECFDF5;
+      border-color: #10B981;
+      color: #065F46;
+    }
+
+    /* Winner Spotlight Banner Overlay */
+    .winner-spotlight {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 160;
+    }
+    .winner-spotlight.open { display: flex; }
+    .winner-spotlight-card {
+      background: linear-gradient(145deg, #FFFBEB, #FEF3C7);
+      border: 4px solid #F59E0B;
+      border-radius: 28px;
+      padding: 34px 40px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+      animation: popReveal 0.42s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+    .winner-trophy {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 26px rgba(245, 158, 11, 0.4);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 740px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #F1F5F9;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #1E293B;
+    }
+    .field select, .field input, .field textarea {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid #CBD5E1;
+      font-size: 0.95rem;
+      background: #FFFFFF;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--color-primary); }
+
+    .qr-zoom-box { text-align: center; max-width: 520px; }
+    .qr-zoom-box img {
+      width: min(360px, 75vw);
+      height: min(360px, 75vw);
+      border: 4px solid var(--color-border);
+      border-radius: 20px;
+      padding: 10px;
+      background: #FFFFFF;
+      margin: 14px auto;
+      display: block;
+    }
+
+    /* Confetti */
+    .confetti-piece {
+      position: fixed;
+      width: 11px;
+      height: 11px;
+      top: -16px;
+      z-index: 200;
+      pointer-events: none;
+      animation: confettiFall 2.9s linear forwards;
+    }
+
+    /* Remote Double-Press Toast & Modal */
+    .remote-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 220;
+      background: #0F172A;
+      color: #FFFFFF;
+      border: 3px solid #F59E0B;
+      border-radius: 18px;
+      padding: 14px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: min(92vw, 460px);
+      text-align: center;
+      animation: popReveal 0.25s ease;
+    }
+    .remote-toast.open { display: flex; }
+    .remote-toast.confirmed { border-color: #10B981; background: #064E3B; }
+    .remote-toast-title { font-size: 1.15rem; font-weight: 700; color: #FDE68A; }
+    .remote-toast.confirmed .remote-toast-title { color: #A7F3D0; }
+    .remote-toast-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+    .remote-toast-fill {
+      height: 100%;
+      width: 100%;
+      background: #F59E0B;
+      transform-origin: left center;
+    }
+
+    .remote-monitor {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #0F172A;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .remote-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .remote-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+    }
+    .remote-row.listening {
+      border-color: #7C3AED;
+      background: #F5F3FF;
+    }
+    .key-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 9px;
+      background: #E0E7FF;
+      color: #1E3A8A;
+      font-weight: 700;
+      font-size: 0.86rem;
+      border: 1.5px solid #BFDBFE;
+    }
+    .key-pill.empty {
+      background: #F1F5F9;
+      color: #64748B;
+      border-color: #CBD5E1;
+    }
+
+    @keyframes pulseSpin {
+      from { transform: scale(0.95) rotate(-4deg); }
+      to { transform: scale(1.05) rotate(4deg); }
+    }
+    @keyframes popReveal {
+      0% { transform: scale(0.75); opacity: 0.4; }
+      70% { transform: scale(1.05); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes confettiFall {
+      to {
+        transform: translateY(105vh) rotate(540deg);
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <path d="M14 17.5h7M17.5 14v7"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Open House Smart Bingo (4×4)</h1>
+          <div class="brand-sub">
+            <span id="statusPill" class="pill">ห้องรอเริ่ม</span>
+            <span id="modePill" class="pill purple">M-A-T-H 1-40</span>
+            <span id="roundPill" class="pill">รอบที่ 1</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnSoundToggle" class="btn btn-active" type="button" title="เปิด/ปิดเสียงเอฟเฟกต์และเสียงพูด">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span id="soundLabel">เสียงพูด: เปิด</span>
+        </button>
+
+        <button id="btnTestVoice" class="btn btn-secondary" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          ทดสอบเสียง
+        </button>
+
+        <button id="btnFullscreen" class="btn btn-secondary" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>
+          เต็มจอ
+        </button>
+
+        <button id="btnOpenSettings" class="btn btn-secondary" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          ตั้งค่า / โจทย์
+        </button>
+
+        <button id="btnRemoteConfig" class="btn btn-secondary" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="8" r="1.5"/><path d="M10 14h4M12 12v4"/></svg>
+          ตั้งปุ่มรีโมท
+        </button>
+
+        <button id="btnNewRound" class="btn btn-accent" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          เริ่มรอบใหม่
+        </button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left Column: Game Show Caller Stage + Illuminated Past Board -->
+      <div class="left-stack">
+        <section class="card stage-card" aria-live="polite">
+          <div class="stage-top">
+            <div class="stage-badge">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="drawProgress">ออกแล้ว 0 / 40</span>
+            </div>
+            <div class="stage-badge" id="winRuleBadge">กติกา: 1 แถว (แจก 3 รางวัล)</div>
+          </div>
+
+          <div class="progress-track" aria-hidden="true">
+            <div id="drawProgressBar" class="progress-fill"></div>
+          </div>
+
+          <div class="stage-layout">
+            <div class="stage-center" id="stageCenter">
+              <div class="stage-idle-title">พร้อมลุยแล้ว! กด “สุ่มแต้มถัดไป” เพื่อเริ่มเกม</div>
+              <div class="stage-idle-desc">
+                ผู้เล่นสแกน QR ทางขวาแล้วรอฟังเสียงประกาศได้เลย กติกา 4×4 กดเองทุกช่อง ใครไวกว่าคว้ารางวัล!
+              </div>
+            </div>
+
+            <div class="recent-rail">
+              <div class="recent-rail-title">3 แต้มล่าสุด</div>
+              <div id="recentBalls" class="recent-balls">
+                <div class="recent-ball" style="opacity:0.45;">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-controls">
+            <button id="btnDraw" class="btn-draw" type="button">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              <span id="btnDrawText">สุ่มแต้มถัดไป (Space)</span>
+            </button>
+
+            <button id="btnReplayVoice" class="btn-stage-ghost" type="button" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              พูดซ้ำอีกครั้ง
+            </button>
+
+            <button id="btnRevealAnswer" class="btn-stage-ghost" type="button" style="display:none;">
+              เปิดเฉลยบนจอ
+            </button>
+
+            <button id="btnAutoDraw" class="btn-stage-ghost" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              <span id="autoDrawLabel">สุ่มอัตโนมัติ: ปิด</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Master Board for Kids to Look Back Anytime -->
+        <section class="master-board-card">
+          <div id="tensionBanner" class="tension-banner" style="display:none;">
+            <span id="tensionText">มีคนรออีก 1 ช่องจะบิงโก!</span>
+            <span id="tensionNames" style="font-size:0.9rem;"></span>
+          </div>
+
+          <div class="section-header">
+            <h2 class="section-title">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+              กระดานตรวจแต้มย้อนหลัง (เด็ก ๆ ดูเลขที่ออกแล้วจากตรงนี้ได้เลย!)
+            </h2>
+
+            <div class="legend-row" id="boardLegend">
+              <span><i class="legend-dot" style="background:#F59E0B;"></i>ตัวล่าสุด</span>
+              <span><i class="legend-dot" style="background:#2563EB;"></i>ออกแล้ว</span>
+              <span><i class="legend-dot" style="background:#E2E8F0;"></i>ยังไม่ออก</span>
+            </div>
+          </div>
+
+          <div id="masterBoardContainer"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Live Stats, QR, Winners, Players -->
+      <aside class="sidebar-stack">
+        <div class="mini-stats-row">
+          <div class="stat-tile">
+            <div class="stat-num" id="statPlayers">0</div>
+            <div class="stat-label">ผู้เล่นในห้อง</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num gold" id="statOneAway">0</div>
+            <div class="stat-label">รออีก 1 ช่อง</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num green" id="statWinners">0/3</div>
+            <div class="stat-label">ผู้ชนะแล้ว</div>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="section-header" style="margin-bottom:10px;">
+            <h2 class="section-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/></svg>
+              สแกน QR เข้าเล่นเกม
+            </h2>
+            <button id="btnZoomQr" class="btn btn-secondary" type="button" style="padding:5px 10px; min-height:34px; font-size:0.82rem;">ขยายเต็มจอ</button>
+          </div>
+
+          <div class="qr-box">
+            <div class="qr-img-wrap" id="qrWrap" title="คลิกเพื่อขยาย QR Code">
+              <img id="qrImage" src="/api/qr.png" alt="QR Code สำหรับผู้เล่นสแกนเข้าเกม" />
+            </div>
+            <div class="qr-info">
+              <div id="urlBadge" class="pill" style="align-self:flex-start;">ลิงก์ Wi-Fi บูธ</div>
+              <div id="activeUrlText" class="url-box">กำลังโหลด URL...</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button id="btnSwitchUrlMode" class="btn btn-secondary" type="button" style="padding:6px 10px; min-height:36px; font-size:0.82rem; display:none;">สลับ 4G / Wi-Fi</button>
+                <button id="btnCopyUrl" class="btn btn-secondary" type="button" style="padding:6px 10px; min-height:36px; font-size:0.82rem;">คัดลอกลิงก์</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-header" style="margin-bottom:10px;">
+            <h2 class="section-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              ทำเนียบผู้ชนะ BINGO!
+            </h2>
+            <span id="winnersCountPill" class="pill warn">0 / 3</span>
+          </div>
+          <div id="winnersList">
+            <p style="color: var(--color-muted); font-size:0.9rem;">ยังไม่มีผู้ชนะในรอบนี้ — ใครครบแถวแล้วรีบกด BINGO บนมือถือเลย!</p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-header" style="margin-bottom:10px;">
+            <h2 class="section-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              ผู้เล่นในห้อง
+            </h2>
+            <span id="playerCountPill" class="pill live">0 คน</span>
+          </div>
+          <div id="playersWrap" class="players-wrap">
+            <span style="color: var(--color-muted); font-size:0.9rem;">รอผู้เล่นสแกน QR เข้ามา...</span>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Winner Spotlight Celebration Modal -->
+  <div id="winnerSpotlight" class="winner-spotlight" role="dialog" aria-modal="true">
+    <div class="winner-spotlight-card">
+      <div class="winner-trophy" aria-hidden="true">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      </div>
+      <div id="spotlightRank" style="font-size:1.1rem; font-weight:700; color:#B45309; margin-bottom:4px;">BINGO! อันดับที่ #1</div>
+      <div id="spotlightName" style="font-size:2.3rem; font-weight:700; color:#0F172A; margin-bottom:8px;">น้องเมย์</div>
+      <p id="spotlightSub" style="color:#78350F; font-size:1rem; margin-bottom:18px;">มารับรางวัลที่บูธได้เลยค่ะ!</p>
+      <button id="btnDismissSpotlight" class="btn btn-primary" type="button" style="min-width:160px;">ตกลง / ลุยต่อ!</button>
+    </div>
+  </div>
+
+  <!-- Settings & Custom Deck Modal -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle" style="font-size:1.3rem;">ตั้งค่ารูปแบบเกม & ชุดคำถาม</h2>
+        <button id="btnCloseSettings" class="btn btn-secondary" type="button" style="min-height:36px; padding:6px 12px;">ปิด</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="selMode">โหมดการเล่น</label>
+          <select id="selMode">
+            <option value="numbers">ตัวเลขคลาสสิก (Numbers)</option>
+            <option value="quiz">โจทย์ / คำศัพท์ (Quiz Bingo)</option>
+          </select>
+        </div>
+
+        <div class="field" id="poolField">
+          <label for="selPool">จำนวนเลขในรอบ (แถวหลัก M-A-T-H)</label>
+          <select id="selPool">
+            <option value="24">1 - 24 (M 1-6 · A 7-12 · T 13-18 · H 19-24)</option>
+            <option value="40">1 - 40 (M 1-10 · A 11-20 · T 21-30 · H 31-40 แนะนำ)</option>
+            <option value="60">1 - 60 (M 1-15 · A 16-30 · T 31-45 · H 46-60)</option>
+          </select>
+        </div>
+
+        <div class="field" id="deckField" style="display:none;">
+          <label for="selDeck">ชุดคำถาม</label>
+          <select id="selDeck"></select>
+        </div>
+
+        <div class="field">
+          <label for="selWinMode">เงื่อนไขการชนะ</label>
+          <select id="selWinMode">
+            <option value="1line">ครบ 1 แถว (แนวนอน / ตั้ง / ทแยง)</option>
+            <option value="2lines">ครบ 2 แถว</option>
+            <option value="full">เต็มกระดาน (Blackout)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="selMaxWinners">จำนวนรางวัลต่อรอบ</label>
+          <select id="selMaxWinners">
+            <option value="1">1 คน (ผู้ชนะคนแรก)</option>
+            <option value="3">3 คน (อันดับ 1-3)</option>
+            <option value="5">5 คน (อันดับ 1-5)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="selSpinMs">จังหวะสุ่มหมุน</label>
+          <select id="selSpinMs">
+            <option value="1200">ไว (1.2 วินาที)</option>
+            <option value="2200">ปกติกำลังลุ้น (2.2 วินาที)</option>
+            <option value="3500">ลุ้นสุดขีด (3.5 วินาที)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="selVoice">เสียงพากย์ภาษาไทย</label>
+          <select id="selVoice">
+            <option value="female">เสียงผู้หญิง (นุ่มชัด)</option>
+            <option value="male">เสียงผู้ชาย (พิธีกรเกมโชว์)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="selHistoryLimit">การแสดงเลขย้อนหลังบนจอใหญ่</label>
+          <select id="selHistoryLimit">
+            <option value="0">เปิดให้เด็ก ๆ ดูย้อนหลังทั้งหมด (แนะนำ)</option>
+            <option value="3">โหมดท้าทาย! แสดงแค่ 3 ตัวล่าสุด</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
+        <label class="check-row">
+          <input type="checkbox" id="chkFreeCenter" />
+          มีช่อง FREE โบนัส 1 ช่อง (สุ่มไว้กลางกระดาน)
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="chkHideMobilePrompt" />
+          ซ่อนแต้ม/โจทย์ล่าสุดบนมือถือ (บังคับให้ผู้เล่นเงยหน้าดูจอใหญ่เท่านั้น!)
+        </label>
+      </div>
+
+      <div style="margin-top:16px; padding:14px; border-radius:14px; background:#F8FAFC; border:1.5px solid #E2E8F0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div style="font-weight:700;">แคชเสียงพูดเก็บไว้ใช้แบบ Offline</div>
+          <div id="precacheStatus" style="font-size:0.85rem; color: var(--color-muted);">กดโหลดครั้งเดียว เผื่อวันงานเน็ตช้าหรือหลุด เสียงยังพูดได้ทันที!</div>
+        </div>
+        <button id="btnPrecacheVoice" class="btn btn-secondary" type="button">โหลดเสียงชุดนี้ลงเครื่อง</button>
+      </div>
+
+      <!-- Custom Deck Creator -->
+      <div style="margin-top:18px; padding-top:16px; border-top:2px solid #F1F5F9;">
+        <h3 style="font-size:1.05rem; margin-bottom:8px;">สร้าง / แก้ไขชุดคำถามของบูธเอง (ขั้นต่ำ 16 ข้อ)</h3>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="customDeckId">รหัสชุดคำถาม (ภาษาอังกฤษไม่มีเว้นวรรค)</label>
+            <input id="customDeckId" placeholder="เช่น my_school_quiz" value="my_school_quiz" />
+          </div>
+          <div class="field">
+            <label for="customDeckTitle">ชื่อชุดคำถาม</label>
+            <input id="customDeckTitle" placeholder="เช่น ตอบคำถาม Open House" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="customDeckLines">พิมพ์รายการบรรทัดละ 1 ข้อ รูปแบบ: <code>โจทย์บนจอ | คำตอบบนมือถือ</code> (ใส่ <code>| เสียงอ่าน</code> เพิ่มข้างหลังได้)</label>
+          <textarea id="customDeckLines" rows="5" placeholder="7 × 8 = ? | 56 | เจ็ดคูณแปดเท่ากับเท่าไร&#10;Photosynthesis | สังเคราะห์แสง"></textarea>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+          <button id="btnSaveCustomDeck" class="btn btn-secondary" type="button">บันทึกและใช้ชุดคำถามนี้</button>
+          <span id="customDeckMsg" style="font-size:0.88rem; align-self:center; color: var(--color-muted);"></span>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; gap:10px; margin-top:20px; flex-wrap:wrap;">
+        <button id="btnResetAllPlayers" class="btn btn-danger" type="button">ล้างรายชื่อผู้เล่นทั้งหมด (เริ่มกลุ่มใหม่)</button>
+        <button id="btnApplySettings" class="btn btn-primary" type="button">บันทึกการตั้งค่า</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Fullscreen Zoom Modal -->
+  <div id="qrModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card qr-zoom-box">
+      <div class="modal-header">
+        <h2 style="font-size:1.3rem;">สแกน QR Code เพื่อเข้าเล่นเกมบิงโก!</h2>
+        <button id="btnCloseQrModal" class="btn btn-secondary" type="button" style="min-height:36px; padding:6px 12px;">ปิด</button>
+      </div>
+      <img id="qrZoomImage" src="/api/qr.png" alt="QR Code ขยายใหญ่" />
+      <div id="qrZoomUrl" class="url-box" style="font-size:1.05rem;"></div>
+      <p style="margin-top:10px; color: var(--color-muted); font-size:0.95rem;">เปิดกล้องมือถือหรือ LINE สแกนได้เลย ไม่ต้องติดตั้งแอป!</p>
+    </div>
+  </div>
+
+  <!-- Remote Control Config Modal -->
+  <div id="remoteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="remoteTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="remoteTitle" style="font-size:1.3rem;">ตั้งค่าปุ่มรีโมทไร้สาย (Wireless Presenter)</h2>
+        <button id="btnCloseRemoteModal" class="btn btn-secondary" type="button" style="min-height:36px; padding:6px 12px;">ปิด</button>
+      </div>
+
+      <div class="remote-monitor">
+        <div>
+          <div style="font-size:0.82rem; color:#93C5FD; font-weight:700;">ทดสอบสัญญาณรีโมทสด</div>
+          <div id="remoteLastKeyText" style="font-size:1.05rem; font-weight:700;">ลองกดปุ่มบนรีโมทได้เลย ระบบจะโชว์รหัสปุ่มตรงนี้...</div>
+        </div>
+        <span id="remoteListeningBadge" class="pill warn" style="display:none;">กำลังรอฟังปุ่มจากรีโมท...</span>
+      </div>
+
+      <div id="remoteBindingList" class="remote-list"></div>
+
+      <p style="margin-top:14px; font-size:0.85rem; color: var(--color-muted);">
+        คำแนะนำ: กดปุ่ม <b>“กดปุ่มจากรีโมทเพื่อตั้งค่า”</b> ในช่องที่ต้องการ แล้วกดปุ่มจริงบนรีโมทไร้สายของเจ้านายได้เลยค่ะ
+        (สำหรับการ <b>เริ่มรอบใหม่</b> และ <b>ล้างผู้เล่นทั้งหมด</b> ต้องกดปุ่มรีโมท <b>2 ครั้งติดกันภายใน 3 วินาที</b> เพื่อป้องกันมือลั่นกลางเกมค่ะ)
+      </p>
+
+      <div style="display:flex; justify-content:space-between; gap:10px; margin-top:18px; flex-wrap:wrap;">
+        <button id="btnResetRemoteDefaults" class="btn btn-secondary" type="button">คืนค่าเริ่มต้น</button>
+        <button id="btnDoneRemote" class="btn btn-primary" type="button">เสร็จสิ้น</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remote Double-Press Confirmation Toast -->
+  <div id="remoteToast" class="remote-toast" role="status" aria-live="assertive">
+    <div id="remoteToastTitle" class="remote-toast-title">กดปุ่มเดิมซ้ำอีกครั้งเพื่อยืนยัน!</div>
+    <div id="remoteToastSub" style="font-size:0.9rem; color:#E2E8F0;"></div>
+    <div class="remote-toast-bar"><div id="remoteToastFill" class="remote-toast-fill"></div></div>
+  </div>
+
+  <script>
+    const REMOTE_STORAGE_KEY = 'oh_bingo_remote_bindings_v1';
+    const DEFAULT_REMOTE_BINDINGS = {
+      draw: ['PageDown', 'ArrowRight', 'Space'],
+      replay: ['PageUp', 'ArrowLeft', 'KeyR'],
+      newRound: ['KeyB', 'Period'],
+      resetAll: [],
+    };
+    const REMOTE_ACTIONS_META = [
+      { id: 'draw', title: 'สุ่มแต้มถัดไป / เริ่มเกม', desc: 'กด 1 ครั้งเพื่อหมุนสุ่มแต้มถัดไป', doublePress: false },
+      { id: 'replay', title: 'พูดเลข/โจทย์ซ้ำอีกครั้ง', desc: 'กด 1 ครั้งเพื่อให้เสียงพูดอ่านแต้มล่าสุดอีกรอบ', doublePress: false },
+      { id: 'newRound', title: 'เริ่มรอบใหม่ (แจกกระดานใหม่ทุกคน)', desc: 'ต้องกด 2 ครั้งติดกันภายใน 3 วินาที', doublePress: true },
+      { id: 'resetAll', title: 'ล้างรายชื่อผู้เล่นทั้งหมด (เริ่มกลุ่มใหม่)', desc: 'ต้องกด 2 ครั้งติดกันภายใน 3 วินาที (ไม่บังคับตั้ง)', doublePress: true },
+    ];
+
+    function loadRemoteBindings() {
+      try {
+        const raw = localStorage.getItem(REMOTE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            draw: Array.isArray(parsed.draw) ? parsed.draw : [...DEFAULT_REMOTE_BINDINGS.draw],
+            replay: Array.isArray(parsed.replay) ? parsed.replay : [...DEFAULT_REMOTE_BINDINGS.replay],
+            newRound: Array.isArray(parsed.newRound) ? parsed.newRound : [...DEFAULT_REMOTE_BINDINGS.newRound],
+            resetAll: Array.isArray(parsed.resetAll) ? parsed.resetAll : [],
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_REMOTE_BINDINGS));
+    }
+
+    const state = {
+      ws: null,
+      host: null,
+      urlPreference: 'auto',
+      soundEnabled: true,
+      autoDrawTimer: null,
+      spinInterval: null,
+      currentAudio: null,
+      audioCtx: null,
+      knownWinnersCount: 0,
+      spotlightTimer: null,
+      remoteBindings: loadRemoteBindings(),
+      listeningAction: null,
+      pendingDoubleAction: null,
+      pendingDoubleTimer: null,
+      toastHideTimer: null,
+      speechSeq: 0,
+      speechRepeatTimer: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function ensureAudioCtx() {
+      if (!state.audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) state.audioCtx = new Ctx();
+      }
+      if (state.audioCtx && state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume().catch(() => {});
+      }
+      return state.audioCtx;
+    }
+
+    function playTone(freq, duration = 0.09, type = 'triangle', vol = 0.16, delay = 0) {
+      if (!state.soundEnabled) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playSpinTick(step) {
+      const pitch = 360 + (step % 6) * 55;
+      playTone(pitch, 0.055, 'triangle', 0.13);
+    }
+
+    function playRevealChime() {
+      playTone(587.33, 0.14, 'sine', 0.2, 0);
+      playTone(783.99, 0.16, 'sine', 0.22, 0.09);
+      playTone(1046.5, 0.34, 'sine', 0.24, 0.19);
+    }
+
+    function playBingoFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+      notes.forEach((n, idx) => playTone(n, 0.28, 'triangle', 0.22, idx * 0.09));
+    }
+
+    async function speakThai(text, repeatCount = 1) {
+      if (!state.soundEnabled || !text) return;
+      state.speechSeq += 1;
+      const mySeq = state.speechSeq;
+      if (state.speechRepeatTimer) {
+        clearTimeout(state.speechRepeatTimer);
+        state.speechRepeatTimer = null;
+      }
+      if (state.currentAudio) {
+        state.currentAudio.pause();
+        state.currentAudio = null;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+      const voice = state.host?.voice_id || 'female';
+      const url = `/api/tts?text=${encodeURIComponent(text)}&voice=${encodeURIComponent(voice)}`;
+      let blob = null;
+      try {
+        const res = await fetch(url);
+        if (res.ok) blob = await res.blob();
+      } catch (e) {}
+
+      if (mySeq !== state.speechSeq) return;
+
+      if (blob) {
+        const playOnce = (remaining) => {
+          if (mySeq !== state.speechSeq || remaining <= 0) return;
+          const audioUrl = URL.createObjectURL(blob);
+          const audio = new Audio(audioUrl);
+          state.currentAudio = audio;
+          audio.onended = () => {
+            URL.revokeObjectURL(audioUrl);
+            if (remaining > 1 && mySeq === state.speechSeq) {
+              state.speechRepeatTimer = setTimeout(() => playOnce(remaining - 1), 650);
+            }
+          };
+          audio.play().catch(() => URL.revokeObjectURL(audioUrl));
+        };
+        playOnce(repeatCount);
+        return;
+      }
+
+      if ('speechSynthesis' in window) {
+        const speakBrowserOnce = (remaining) => {
+          if (mySeq !== state.speechSeq || remaining <= 0) return;
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'th-TH';
+          utter.rate = 0.96;
+          utter.onend = () => {
+            if (remaining > 1 && mySeq === state.speechSeq) {
+              state.speechRepeatTimer = setTimeout(() => speakBrowserOnce(remaining - 1), 650);
+            }
+          };
+          window.speechSynthesis.speak(utter);
+        };
+        speakBrowserOnce(repeatCount);
+      }
+    }
+
+    function launchConfetti() {
+      const colors = ['#2563EB', '#7C3AED', '#F59E0B', '#10B981', '#EC4899'];
+      for (let i = 0; i < 56; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = `${Math.random() * 100}vw`;
+        el.style.backgroundColor = colors[i % colors.length];
+        el.style.animationDelay = `${Math.random() * 0.6}s`;
+        el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3600);
+      }
+    }
+
+    function showWinnerSpotlight(winner) {
+      if (!winner) return;
+      $('spotlightRank').textContent = `BINGO! อันดับที่ #${winner.rank}`;
+      $('spotlightName').textContent = winner.name;
+      $('spotlightSub').textContent = `ชนะที่แต้มลำดับที่ ${winner.called_count_at_win} — เชิญรับของรางวัลหน้าบูธได้เลยค่ะ!`;
+      $('winnerSpotlight').classList.add('open');
+      if (state.spotlightTimer) clearTimeout(state.spotlightTimer);
+      state.spotlightTimer = setTimeout(() => {
+        $('winnerSpotlight').classList.remove('open');
+      }, 6000);
+    }
+
+    function startSpinAnimation(previewPrompts, durationMs, mode) {
+      if (state.spinInterval) clearInterval(state.spinInterval);
+      const center = $('stageCenter');
+      let tick = 0;
+      const prompts = previewPrompts && previewPrompts.length ? previewPrompts : ['...'];
+
+      const renderFrame = () => {
+        const sample = prompts[tick % prompts.length];
+        if (mode === 'numbers') {
+          const parts = sample.includes('-') ? sample.split('-') : ['', sample];
+          center.innerHTML = `
+            <div class="caller-ball-ring spinning">
+              <div class="caller-ball spinning">
+                ${parts[0] ? `<div class="caller-letter">${escapeHtml(parts[0])}</div>` : ''}
+                <div class="caller-number">${escapeHtml(parts[1])}</div>
+              </div>
+            </div>
+            <div style="margin-top:14px; font-weight:700; font-size:1.15rem; color:#E0E7FF;">กำลังสุ่มแต้มถัดไป...</div>
+          `;
+        } else {
+          center.innerHTML = `
+            <div class="quiz-prompt-box spinning">
+              <div class="quiz-prompt-label">กำลังสุ่มโจทย์ถัดไป...</div>
+              <div class="quiz-prompt-text">${escapeHtml(sample)}</div>
+            </div>
+          `;
+        }
+        playSpinTick(tick);
+        tick += 1;
+      };
+
+      renderFrame();
+      state.spinInterval = setInterval(renderFrame, 95);
+      setTimeout(() => {
+        if (state.spinInterval) {
+          clearInterval(state.spinInterval);
+          state.spinInterval = null;
+        }
+      }, durationMs + 150);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function getActiveDisplayUrl(urls) {
+      const isCloudHost = !['127.0.0.1', 'localhost'].includes(window.location.hostname);
+      if (isCloudHost && !urls?.public_url) return window.location.origin;
+      if (!urls) return window.location.origin;
+      if (state.urlPreference === 'local' && !isCloudHost) return urls.local_url;
+      if (state.urlPreference === 'public' && urls.public_url) return urls.public_url;
+      return urls.public_url || (isCloudHost ? window.location.origin : urls.local_url);
+    }
+
+    function renderMasterBoard(h) {
+      const container = $('masterBoardContainer');
+      const legend = $('boardLegend');
+      const called = h.called_items || [];
+      const calledIds = new Set(called.map((it) => it.id));
+      const latestId = h.current_item?.id || null;
+
+      if (h.history_limit === 3) {
+        legend.style.display = 'none';
+        if (called.length === 0) {
+          container.innerHTML = '<p style="color:var(--color-muted);">โหมดท้าทาย (แสดงเฉพาะ 3 ตัวล่าสุด) — ยังไม่ได้สุ่มแต้มแรกค่ะ</p>';
+          return;
+        }
+        const recent = [...called].reverse();
+        container.innerHTML = `<div class="quiz-history-grid">${recent.map((it, idx) => {
+          const isLatest = idx === 0;
+          const label = h.mode === 'quiz' ? it.prompt : `หมายเลข ${it.prompt}`;
+          const badge = h.mode === 'quiz' ? it.answer : `ตัวที่ ${h.total_called - idx}`;
+          return `<div class="quiz-history-card ${isLatest ? 'latest' : ''}"><div class="quiz-history-q">${escapeHtml(label)}</div><span class="quiz-history-a">${escapeHtml(badge)}</span></div>`;
+        }).join('')}</div>`;
+        return;
+      }
+
+      if (h.mode === 'numbers') {
+        legend.style.display = 'flex';
+        const letters = ['M', 'A', 'T', 'H'];
+        const perCol = Math.max(1, Math.floor(h.total_pool / 4));
+        const rowsHtml = letters.map((letter, colIdx) => {
+          const start = colIdx * perCol + 1;
+          const end = colIdx === 3 ? h.total_pool : (colIdx + 1) * perCol;
+          const tiles = [];
+          for (let n = start; n <= end; n++) {
+            const id = `num_${n}`;
+            const isLatest = id === latestId;
+            const isCalled = calledIds.has(id);
+            const cls = isLatest ? 'master-tile called latest' : isCalled ? 'master-tile called' : 'master-tile';
+            tiles.push(`<div class="${cls}">${n}</div>`);
+          }
+          return `
+            <div class="math-row">
+              <div class="math-row-badge col-${letter}">${letter}</div>
+              <div class="master-number-grid">${tiles.join('')}</div>
+            </div>
+          `;
+        }).join('');
+        container.innerHTML = `<div class="math-board-rows">${rowsHtml}</div>`;
+      } else {
+        legend.style.display = 'none';
+        if (called.length === 0) {
+          container.innerHTML = '<p style="color:var(--color-muted); font-size:0.95rem;">ยังไม่ได้สุ่มโจทย์แรก — เมื่อสุ่มแล้วโจทย์ย้อนหลังจะมาเรียงให้เด็ก ๆ ดูย้อนหลังตรงนี้เลยค่ะ</p>';
+          return;
+        }
+        const list = [...called].reverse();
+        container.innerHTML = `<div class="quiz-history-grid">${list.map((it, idx) => {
+          const isLatest = idx === 0;
+          return `
+            <div class="quiz-history-card ${isLatest ? 'latest' : ''}">
+              <div class="quiz-history-q">${escapeHtml(it.prompt)}</div>
+              <span class="quiz-history-a">คำตอบ: ${escapeHtml(it.answer)}</span>
+            </div>
+          `;
+        }).join('')}</div>`;
+      }
+    }
+
+    function renderRecentRail(h) {
+      const box = $('recentBalls');
+      const called = h.called_items || [];
+      if (called.length === 0) {
+        box.innerHTML = '<div class="recent-ball" style="opacity:0.45;">—</div>';
+        return;
+      }
+      const top3 = [...called].slice(-3).reverse();
+      box.innerHTML = top3.map((it, idx) => {
+        if (h.mode === 'numbers') {
+          return `<div class="recent-ball ${idx === 0 ? 'first' : ''}">${escapeHtml(it.prompt)}</div>`;
+        }
+        return `<div class="recent-ball quiz-mini ${idx === 0 ? 'first' : ''}">${escapeHtml(it.prompt)}</div>`;
+      }).join('');
+    }
+
+    function renderHost(h) {
+      state.host = h;
+
+      const statusMap = {
+        lobby: ['รอเริ่มเกม', 'pill'],
+        playing: ['กำลังเล่นสด!', 'pill live'],
+        ended: ['จบรอบแล้ว!', 'pill warn'],
+      };
+      const [sLabel, sCls] = statusMap[h.status] || ['พร้อม', 'pill'];
+      $('statusPill').textContent = sLabel;
+      $('statusPill').className = sCls;
+      $('roundPill').textContent = `รอบที่ ${h.round_id}`;
+
+      if (h.mode === 'numbers') {
+        $('modePill').textContent = `M-A-T-H 1-${h.number_pool}`;
+      } else {
+        const d = (h.decks || []).find((x) => x.id === h.deck_id);
+        $('modePill').textContent = `โหมดโจทย์: ${d ? d.title : h.deck_id}`;
+      }
+
+      const winNames = { '1line': 'ครบ 1 แถว', '2lines': 'ครบ 2 แถว', 'full': 'เต็มกระดาน' };
+      $('winRuleBadge').textContent = `กติกา: ${winNames[h.win_mode] || '1 แถว'} (แจก ${h.max_winners} รางวัล)`;
+      $('drawProgress').textContent = `ออกแล้ว ${h.total_called} / ${h.total_pool}`;
+      const pct = h.total_pool > 0 ? Math.min(100, Math.round((h.total_called / h.total_pool) * 100)) : 0;
+      $('drawProgressBar').style.width = `${pct}%`;
+
+      if (!h.is_spinning && !state.spinInterval) {
+        const center = $('stageCenter');
+        if (h.current_item) {
+          const item = h.current_item;
+          if (h.mode === 'numbers') {
+            const parts = item.prompt.includes('-') ? item.prompt.split('-') : ['', item.prompt];
+            center.innerHTML = `
+              <div class="caller-ball-ring">
+                <div class="caller-ball pop-in">
+                  ${parts[0] ? `<div class="caller-letter">${escapeHtml(parts[0])}</div>` : ''}
+                  <div class="caller-number">${escapeHtml(parts[1])}</div>
+                </div>
+              </div>
+              <div style="margin-top:14px; font-weight:700; color:#DBEAFE; font-size:1.05rem;">หาช่อง <b>${escapeHtml(item.prompt)}</b> บนกระดาน M-A-T-H แล้วกดบนมือถือเลย!</div>
+            `;
+          } else {
+            center.innerHTML = `
+              <div class="quiz-prompt-box pop-in">
+                <div class="quiz-prompt-label">โจทย์ปัจจุบัน (คิดคำตอบแล้วกดบนมือถือ!)</div>
+                <div class="quiz-prompt-text">${escapeHtml(item.prompt)}</div>
+                ${h.reveal_answer ? `<div class="quiz-answer-reveal">เฉลย: ${escapeHtml(item.answer)}</div>` : ''}
+              </div>
+            `;
+          }
+        } else {
+          center.innerHTML = `
+            <div class="stage-idle-title">พร้อมลุยแล้ว! กด “สุ่มแต้มถัดไป” เพื่อเริ่มเกม</div>
+            <div class="stage-idle-desc">
+              ผู้เล่นสแกน QR ทางขวาแล้วรอฟังเสียงประกาศได้เลย กติกา 4×4 กดเองทุกช่อง ใครไวกว่าคว้ารางวัล!
+            </div>
+          `;
+        }
+      }
+
+      renderRecentRail(h);
+      renderMasterBoard(h);
+
+      const drawBtn = $('btnDraw');
+      drawBtn.disabled = h.is_spinning || h.status === 'ended' || h.remaining_count === 0;
+      $('btnDrawText').textContent = h.status === 'ended'
+        ? 'จบรอบแล้ว (กดเริ่มรอบใหม่)'
+        : h.is_spinning
+          ? 'กำลังสุ่ม...'
+          : 'สุ่มแต้มถัดไป (Space)';
+
+      $('btnReplayVoice').disabled = !h.current_item || h.is_spinning;
+      $('btnRevealAnswer').style.display = h.mode === 'quiz' && h.current_item ? 'inline-flex' : 'none';
+      $('btnRevealAnswer').textContent = h.reveal_answer ? 'ซ่อนเฉลย' : 'เปิดเฉลยบนจอ';
+
+      // Tension banner
+      if (h.one_away_count > 0 && h.status === 'playing') {
+        $('tensionBanner').style.display = 'flex';
+        $('tensionText').textContent = `ลุ้นสุด ๆ! มี ${h.one_away_count} คนที่รออีกแค่ 1 ช่องจะบิงโกแล้ว!`;
+        $('tensionNames').textContent = (h.one_away_players || []).map((p) => p.name).join(', ');
+      } else {
+        $('tensionBanner').style.display = 'none';
+      }
+
+      // Live stats tiles
+      $('statPlayers').textContent = String(h.player_count);
+      $('statOneAway').textContent = String(h.one_away_count);
+      $('statWinners').textContent = `${h.winners.length}/${h.max_winners}`;
+
+      // QR & URLs
+      const activeUrl = getActiveDisplayUrl(h.urls);
+      $('activeUrlText').textContent = activeUrl;
+      $('qrZoomUrl').textContent = activeUrl;
+      const qrSrc = `/api/qr.png?url=${encodeURIComponent(activeUrl)}`;
+      if ($('qrImage').dataset.url !== activeUrl) {
+        $('qrImage').src = qrSrc;
+        $('qrZoomImage').src = qrSrc;
+        $('qrImage').dataset.url = activeUrl;
+      }
+      const isCloudHost = !['127.0.0.1', 'localhost'].includes(window.location.hostname);
+      const hasPublic = Boolean(h.urls?.public_url);
+      $('btnSwitchUrlMode').style.display = (!isCloudHost && hasPublic) ? 'inline-flex' : 'none';
+      const isPublicActive = isCloudHost || (hasPublic && activeUrl === h.urls.public_url);
+      $('urlBadge').textContent = isPublicActive ? 'ลิงก์ออนไลน์ 4G/5G' : 'ลิงก์ Wi-Fi บูธ';
+      $('urlBadge').className = isPublicActive ? 'pill live' : 'pill';
+
+      // Winners
+      $('winnersCountPill').textContent = `${h.winners.length} / ${h.max_winners}`;
+      if (h.winners.length === 0) {
+        $('winnersList').innerHTML = '<p style="color: var(--color-muted); font-size:0.9rem;">ยังไม่มีผู้ชนะในรอบนี้ — ใครครบแถวแล้วรีบกด BINGO บนมือถือเลย!</p>';
+      } else {
+        $('winnersList').innerHTML = h.winners.map((w) => `
+          <div class="winner-item">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <div class="winner-rank">#${w.rank}</div>
+              <div>
+                <div style="font-weight:700; font-size:1.05rem;">${escapeHtml(w.name)}</div>
+                <div style="font-size:0.82rem; color:#78350F;">ชนะที่แต้มที่ ${w.called_count_at_win}</div>
+              </div>
+            </div>
+            <span class="pill live">BINGO!</span>
+          </div>
+        `).join('');
+      }
+
+      if (h.winners.length > state.knownWinnersCount) {
+        launchConfetti();
+        playBingoFanfare();
+        showWinnerSpotlight(h.winners[h.winners.length - 1]);
+      }
+      state.knownWinnersCount = h.winners.length;
+
+      // Players
+      $('playerCountPill').textContent = `${h.player_count} คน`;
+      if (!h.players_preview || h.players_preview.length === 0) {
+        $('playersWrap').innerHTML = '<span style="color: var(--color-muted); font-size:0.9rem;">รอผู้เล่นสแกน QR เข้ามา...</span>';
+      } else {
+        $('playersWrap').innerHTML = h.players_preview.map((p) => {
+          const cls = p.is_winner ? 'player-tag won' : p.one_away ? 'player-tag hot' : 'player-tag';
+          const suffix = p.is_winner ? ` (#${p.win_rank})` : p.one_away ? ' (รอ 1)' : '';
+          return `<span class="${cls}"><span class="player-dot" style="background:${escapeHtml(p.color)}"></span>${escapeHtml(p.name)}${suffix}</span>`;
+        }).join('');
+      }
+
+      if (h.status === 'ended' && state.autoDrawTimer) {
+        toggleAutoDraw(true);
+      }
+
+      syncSettingsForm(h);
+    }
+
+    function syncSettingsForm(h) {
+      if ($('settingsModal').classList.contains('open')) return;
+      $('selMode').value = h.mode;
+      $('selPool').value = String(h.number_pool);
+      $('selWinMode').value = h.win_mode;
+      $('selMaxWinners').value = String(h.max_winners);
+      $('selSpinMs').value = String(h.spin_ms);
+      $('selVoice').value = h.voice_id;
+      $('selHistoryLimit').value = String(h.history_limit);
+      $('chkFreeCenter').checked = Boolean(h.free_center);
+      $('chkHideMobilePrompt').checked = Boolean(h.hide_prompt_on_mobile);
+
+      $('selDeck').innerHTML = (h.decks || []).map((d) =>
+        `<option value="${escapeHtml(d.id)}">${escapeHtml(d.title)} (${d.count} ข้อ)</option>`
+      ).join('');
+      $('selDeck').value = h.deck_id;
+      updateModeFieldVisibility();
+    }
+
+    function updateModeFieldVisibility() {
+      const isQuiz = $('selMode').value === 'quiz';
+      $('poolField').style.display = isQuiz ? 'none' : 'flex';
+      $('deckField').style.display = isQuiz ? 'flex' : 'none';
+    }
+
+    function connectHostWs() {
+      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const ws = new WebSocket(`${proto}//${window.location.host}/ws/host`);
+      state.ws = ws;
+
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === 'host_state') {
+          renderHost(msg);
+        } else if (msg.type === 'spin_started') {
+          startSpinAnimation(msg.preview_prompts, msg.duration_ms, msg.mode);
+        } else if (msg.type === 'item_revealed') {
+          if (state.spinInterval) {
+            clearInterval(state.spinInterval);
+            state.spinInterval = null;
+          }
+          playRevealChime();
+          const speech = msg.item?.speech || msg.item?.prompt || '';
+          setTimeout(() => speakThai(speech, 2), 260);
+        } else if (msg.type === 'winner_announced') {
+          const w = msg.winner;
+          if (w) {
+            speakThai(`บิงโก! ยินดีด้วยกับ ${w.name} อันดับที่ ${w.rank} ค่ะ`);
+          }
+        }
+      };
+
+      ws.onopen = () => {
+        if (state.wsPingTimer) clearInterval(state.wsPingTimer);
+        state.wsPingTimer = setInterval(() => {
+          if (ws.readyState === WebSocket.OPEN) ws.send('ping');
+        }, 25000);
+      };
+
+      ws.onclose = () => {
+        if (state.wsPingTimer) clearInterval(state.wsPingTimer);
+        setTimeout(connectHostWs, 1500);
+      };
+    }
+
+    async function drawNext() {
+      ensureAudioCtx();
+      await fetch('/api/host/draw', { method: 'POST' });
+    }
+
+    function toggleAutoDraw(forceOff = false) {
+      if (forceOff || state.autoDrawTimer) {
+        clearInterval(state.autoDrawTimer);
+        state.autoDrawTimer = null;
+        $('btnAutoDraw').classList.remove('active');
+        $('autoDrawLabel').textContent = 'สุ่มอัตโนมัติ: ปิด';
+        return;
+      }
+      ensureAudioCtx();
+      $('btnAutoDraw').classList.add('active');
+      $('autoDrawLabel').textContent = 'สุ่มอัตโนมัติ: เปิด (ทุก 9 วิ)';
+      drawNext();
+      state.autoDrawTimer = setInterval(() => {
+        if (!state.host || state.host.status === 'ended') {
+          toggleAutoDraw(true);
+          return;
+        }
+        if (!state.host.is_spinning) {
+          drawNext();
+        }
+      }, 9000);
+    }
+
+    $('btnDraw').addEventListener('click', drawNext);
+    $('btnAutoDraw').addEventListener('click', () => toggleAutoDraw(false));
+    $('btnRevealAnswer').addEventListener('click', () => fetch('/api/host/reveal', { method: 'POST' }));
+
+    $('btnReplayVoice').addEventListener('click', () => {
+      ensureAudioCtx();
+      const speech = state.host?.current_item?.speech || state.host?.current_item?.prompt;
+      if (speech) speakThai(speech);
+    });
+
+    $('btnTestVoice').addEventListener('click', () => {
+      ensureAudioCtx();
+      playRevealChime();
+      speakThai('ทดสอบเสียงระบบบิงโก เปิดบ้านโรงเรียน พร้อมสนุกกันหรือยังคะ');
+    });
+
+    $('btnSoundToggle').addEventListener('click', () => {
+      ensureAudioCtx();
+      state.soundEnabled = !state.soundEnabled;
+      $('soundLabel').textContent = state.soundEnabled ? 'เสียงพูด: เปิด' : 'เสียงพูด: ปิด';
+      $('btnSoundToggle').className = state.soundEnabled ? 'btn btn-active' : 'btn btn-secondary';
+    });
+
+    $('btnFullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    $('btnDismissSpotlight').addEventListener('click', () => $('winnerSpotlight').classList.remove('open'));
+    $('winnerSpotlight').addEventListener('click', (e) => {
+      if (e.target === $('winnerSpotlight')) $('winnerSpotlight').classList.remove('open');
+    });
+
+    $('btnNewRound').addEventListener('click', async () => {
+      ensureAudioCtx();
+      state.knownWinnersCount = 0;
+      $('winnerSpotlight').classList.remove('open');
+      await fetch('/api/host/new-round', { method: 'POST' });
+      speakThai('เริ่มเกมรอบใหม่ได้เลยค่ะ');
+    });
+
+    $('btnSwitchUrlMode').addEventListener('click', () => {
+      if (!state.host?.urls) return;
+      const current = getActiveDisplayUrl(state.host.urls);
+      state.urlPreference = (current === state.host.urls.public_url) ? 'local' : 'public';
+      renderHost(state.host);
+    });
+
+    $('btnCopyUrl').addEventListener('click', async () => {
+      const url = getActiveDisplayUrl(state.host?.urls);
+      try {
+        await navigator.clipboard.writeText(url);
+        $('btnCopyUrl').textContent = 'คัดลอกแล้ว!';
+        setTimeout(() => { $('btnCopyUrl').textContent = 'คัดลอกลิงก์'; }, 1500);
+      } catch (e) {}
+    });
+
+    $('qrWrap').addEventListener('click', () => $('qrModal').classList.add('open'));
+    $('btnZoomQr').addEventListener('click', () => $('qrModal').classList.add('open'));
+    $('btnCloseQrModal').addEventListener('click', () => $('qrModal').classList.remove('open'));
+    $('qrModal').addEventListener('click', (e) => { if (e.target === $('qrModal')) $('qrModal').classList.remove('open'); });
+
+    $('btnOpenSettings').addEventListener('click', () => $('settingsModal').classList.add('open'));
+    $('btnCloseSettings').addEventListener('click', () => $('settingsModal').classList.remove('open'));
+    $('settingsModal').addEventListener('click', (e) => { if (e.target === $('settingsModal')) $('settingsModal').classList.remove('open'); });
+    $('selMode').addEventListener('change', updateModeFieldVisibility);
+
+    $('btnApplySettings').addEventListener('click', async () => {
+      const body = {
+        mode: $('selMode').value,
+        number_pool: Number($('selPool').value),
+        deck_id: $('selDeck').value,
+        win_mode: $('selWinMode').value,
+        max_winners: Number($('selMaxWinners').value),
+        spin_ms: Number($('selSpinMs').value),
+        voice_id: $('selVoice').value,
+        history_limit: Number($('selHistoryLimit').value),
+        free_center: $('chkFreeCenter').checked,
+        hide_prompt_on_mobile: $('chkHideMobilePrompt').checked,
+      };
+      await fetch('/api/host/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      $('settingsModal').classList.remove('open');
+    });
+
+    $('btnResetAllPlayers').addEventListener('click', async () => {
+      if (!confirm('ต้องการล้างรายชื่อผู้เล่นทั้งหมดเพื่อรับกลุ่มใหม่ใช่ไหมคะ?')) return;
+      state.knownWinnersCount = 0;
+      await fetch('/api/host/new-round?reset_players=true', { method: 'POST' });
+      $('settingsModal').classList.remove('open');
+    });
+
+    $('btnPrecacheVoice').addEventListener('click', async () => {
+      const btn = $('btnPrecacheVoice');
+      btn.disabled = true;
+      btn.textContent = 'กำลังโหลดเสียง...';
+      $('precacheStatus').textContent = 'กำลังบันทึกไฟล์เสียงลงเครื่อง (อาจใช้เวลา 5-15 วินาที)...';
+      try {
+        const res = await fetch(`/api/tts/precache?voice=${encodeURIComponent($('selVoice').value)}`, { method: 'POST' });
+        const data = await res.json();
+        $('precacheStatus').textContent = `โหลดสำเร็จ ${data.cached} / ${data.total} เสียง พร้อมใช้งานแบบ Offline แล้วค่ะ!`;
+      } catch (e) {
+        $('precacheStatus').textContent = 'โหลดไม่สำเร็จ กรุณาเช็กอินเทอร์เน็ตแล้วลองใหม่นะคะ';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'โหลดเสียงชุดนี้ลงเครื่อง';
+      }
+    });
+
+    $('btnSaveCustomDeck').addEventListener('click', async () => {
+      const msgEl = $('customDeckMsg');
+      msgEl.textContent = 'กำลังบันทึก...';
+      try {
+        const res = await fetch('/api/decks', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            deck_id: $('customDeckId').value || 'my_school_quiz',
+            title: $('customDeckTitle').value || 'ชุดคำถามกำหนดเอง',
+            raw_lines: $('customDeckLines').value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          msgEl.style.color = '#DC2626';
+          msgEl.textContent = data.detail || 'บันทึกไม่สำเร็จ';
+          return;
+        }
+        msgEl.style.color = '#059669';
+        msgEl.textContent = `บันทึกชุด "${data.deck.title}" (${data.deck.items.length} ข้อ) และเปิดใช้งานแล้ว!`;
+        $('settingsModal').classList.remove('open');
+      } catch (e) {
+        msgEl.style.color = '#DC2626';
+        msgEl.textContent = 'เกิดข้อผิดพลาดในการเชื่อมต่อ';
+      }
+    });
+
+    function saveRemoteBindings() {
+      localStorage.setItem(REMOTE_STORAGE_KEY, JSON.stringify(state.remoteBindings));
+    }
+
+    function formatKeyToken(token) {
+      const labels = {
+        PageDown: 'PageDown (เลื่อนหน้าถัดไป)',
+        PageUp: 'PageUp (ย้อนกลับ)',
+        ArrowRight: 'ลูกศรขวา (→)',
+        ArrowLeft: 'ลูกศรซ้าย (←)',
+        ArrowUp: 'ลูกศรขึ้น (↑)',
+        ArrowDown: 'ลูกศรลง (↓)',
+        Space: 'Spacebar',
+        Period: 'จุด (.)',
+        KeyB: 'ปุ่ม B (จอดำรีโมท)',
+        KeyR: 'ปุ่ม R',
+        Enter: 'Enter',
+        Escape: 'Esc',
+        MouseMiddle: 'เมาส์ปุ่มกลาง',
+        MouseBack: 'เมาส์ปุ่ม Back',
+        MouseForward: 'เมาส์ปุ่ม Forward',
+        MouseRight: 'เมาส์คลิกขวา',
+      };
+      return labels[token] || token;
+    }
+
+    function renderRemoteConfig() {
+      const list = $('remoteBindingList');
+      if (state.listeningAction) {
+        $('remoteListeningBadge').style.display = 'inline-flex';
+      } else {
+        $('remoteListeningBadge').style.display = 'none';
+      }
+
+      list.innerHTML = REMOTE_ACTIONS_META.map((meta) => {
+        const keys = state.remoteBindings[meta.id] || [];
+        const isListening = state.listeningAction === meta.id;
+        const pills = keys.length
+          ? keys.map((k) => `<span class="key-pill">${escapeHtml(formatKeyToken(k))}</span>`).join(' ')
+          : '<span class="key-pill empty">ยังไม่ได้ตั้งปุ่ม</span>';
+        return `
+          <div class="remote-row ${isListening ? 'listening' : ''}">
+            <div style="min-width:220px; flex:1;">
+              <div style="font-weight:700; font-size:0.98rem;">${escapeHtml(meta.title)}</div>
+              <div style="font-size:0.82rem; color:var(--color-muted);">${escapeHtml(meta.desc)}</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">${pills}</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn ${isListening ? 'btn-accent' : 'btn-primary'}" style="min-height:38px; padding:7px 12px; font-size:0.85rem;" onclick="startLearnRemoteKey('${meta.id}')">
+                ${isListening ? 'กดปุ่มบนรีโมทเลย...' : 'กดปุ่มจากรีโมทเพื่อตั้งค่า'}
+              </button>
+              <button type="button" class="btn btn-secondary" style="min-height:38px; padding:7px 10px; font-size:0.84rem;" onclick="clearRemoteKey('${meta.id}')">ล้าง</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.startLearnRemoteKey = (actionId) => {
+      state.listeningAction = (state.listeningAction === actionId) ? null : actionId;
+      renderRemoteConfig();
+    };
+
+    window.clearRemoteKey = (actionId) => {
+      state.remoteBindings[actionId] = [];
+      if (state.listeningAction === actionId) state.listeningAction = null;
+      saveRemoteBindings();
+      renderRemoteConfig();
+    };
+
+    function showRemoteToast(title, sub, durationMs = 3200, confirmed = false) {
+      const toast = $('remoteToast');
+      const fill = $('remoteToastFill');
+      toast.className = confirmed ? 'remote-toast open confirmed' : 'remote-toast open';
+      $('remoteToastTitle').textContent = title;
+      $('remoteToastSub').textContent = sub;
+      fill.style.transition = 'none';
+      fill.style.transform = 'scaleX(1)';
+      void fill.offsetWidth;
+      fill.style.transition = `transform ${durationMs}ms linear`;
+      fill.style.transform = 'scaleX(0)';
+      if (state.toastHideTimer) clearTimeout(state.toastHideTimer);
+      state.toastHideTimer = setTimeout(() => {
+        toast.classList.remove('open');
+      }, durationMs);
+    }
+
+    async function executeNewRound(resetPlayers = false) {
+      ensureAudioCtx();
+      state.knownWinnersCount = 0;
+      $('winnerSpotlight').classList.remove('open');
+      await fetch(`/api/host/new-round${resetPlayers ? '?reset_players=true' : ''}`, { method: 'POST' });
+      speakThai(resetPlayers ? 'ล้างรายชื่อและเริ่มเกมใหม่ได้เลยค่ะ' : 'เริ่มเกมรอบใหม่ได้เลยค่ะ');
+    }
+
+    function triggerRemoteAction(actionId) {
+      ensureAudioCtx();
+      if (actionId === 'draw') {
+        $('winnerSpotlight').classList.remove('open');
+        if (!$('btnDraw').disabled) drawNext();
+        return;
+      }
+      if (actionId === 'replay') {
+        const speech = state.host?.current_item?.speech || state.host?.current_item?.prompt;
+        if (speech) speakThai(speech);
+        return;
+      }
+      if (actionId === 'newRound' || actionId === 'resetAll') {
+        if (state.pendingDoubleAction === actionId) {
+          clearTimeout(state.pendingDoubleTimer);
+          state.pendingDoubleAction = null;
+          state.pendingDoubleTimer = null;
+          playRevealChime();
+          if (actionId === 'resetAll') {
+            showRemoteToast('ล้างรายชื่อผู้เล่นและเริ่มเกมใหม่แล้ว!', 'ผู้เล่นสแกน QR เข้าใหม่ได้เลยค่ะ', 2200, true);
+            executeNewRound(true);
+          } else {
+            showRemoteToast('เริ่มรอบใหม่เรียบร้อย!', 'แจกกระดาน 4×4 ใหม่ให้ทุกคนแล้วค่ะ', 2200, true);
+            executeNewRound(false);
+          }
+          return;
+        }
+        // First press: arm 3.2-second double-press window
+        state.pendingDoubleAction = actionId;
+        if (state.pendingDoubleTimer) clearTimeout(state.pendingDoubleTimer);
+        playTone(440, 0.08, 'triangle', 0.16, 0);
+        playTone(554.37, 0.1, 'triangle', 0.16, 0.09);
+        const label = actionId === 'resetAll' ? 'ล้างผู้เล่นทั้งหมด' : 'เริ่มรอบใหม่';
+        showRemoteToast(`กดปุ่ม [${label}] ซ้ำอีกครั้งภายใน 3 วินาที!`, 'กดอีกครั้งเพื่อยืนยัน (ป้องกันมือลั่นกลางเกม)', 3200, false);
+        state.pendingDoubleTimer = setTimeout(() => {
+          state.pendingDoubleAction = null;
+          state.pendingDoubleTimer = null;
+        }, 3200);
+      }
+    }
+
+    function findActionForToken(token) {
+      for (const meta of REMOTE_ACTIONS_META) {
+        if ((state.remoteBindings[meta.id] || []).includes(token)) {
+          return meta.id;
+        }
+      }
+      return null;
+    }
+
+    function handleRemoteToken(token, event) {
+      if (!token) return;
+      if ($('remoteModal').classList.contains('open')) {
+        $('remoteLastKeyText').textContent = `ได้รับสัญญาณ: ${formatKeyToken(token)} (${token})`;
+        if (state.listeningAction) {
+          event.preventDefault();
+          event.stopPropagation();
+          for (const k of Object.keys(state.remoteBindings)) {
+            state.remoteBindings[k] = (state.remoteBindings[k] || []).filter((x) => x !== token);
+          }
+          state.remoteBindings[state.listeningAction] = [token];
+          state.listeningAction = null;
+          saveRemoteBindings();
+          renderRemoteConfig();
+          playPopSafe();
+        }
+        return;
+      }
+
+      if ($('settingsModal').classList.contains('open') || $('qrModal').classList.contains('open')) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+
+      const actionId = findActionForToken(token);
+      if (actionId) {
+        event.preventDefault();
+        event.stopPropagation();
+        triggerRemoteAction(actionId);
+      }
+    }
+
+    function playPopSafe() {
+      try { playTone(740, 0.09, 'sine', 0.16); } catch (e) {}
+    }
+
+    $('btnRemoteConfig').addEventListener('click', () => {
+      state.listeningAction = null;
+      renderRemoteConfig();
+      $('remoteModal').classList.add('open');
+    });
+    $('btnCloseRemoteModal').addEventListener('click', () => {
+      state.listeningAction = null;
+      $('remoteModal').classList.remove('open');
+    });
+    $('btnDoneRemote').addEventListener('click', () => {
+      state.listeningAction = null;
+      $('remoteModal').classList.remove('open');
+    });
+    $('remoteModal').addEventListener('click', (e) => {
+      if (e.target === $('remoteModal')) {
+        state.listeningAction = null;
+        $('remoteModal').classList.remove('open');
+      }
+    });
+    $('btnResetRemoteDefaults').addEventListener('click', () => {
+      state.remoteBindings = JSON.parse(JSON.stringify(DEFAULT_REMOTE_BINDINGS));
+      state.listeningAction = null;
+      saveRemoteBindings();
+      renderRemoteConfig();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      const token = e.code || e.key;
+      handleRemoteToken(token, e);
+    }, { capture: true });
+
+    document.addEventListener('mousedown', (e) => {
+      const btnMap = { 1: 'MouseMiddle', 2: 'MouseRight', 3: 'MouseBack', 4: 'MouseForward' };
+      const token = btnMap[e.button];
+      if (!token) return;
+      if ($('remoteModal').classList.contains('open') && state.listeningAction) {
+        handleRemoteToken(token, e);
+      } else if (findActionForToken(token)) {
+        handleRemoteToken(token, e);
+      }
+    }, { capture: true });
+
+    document.addEventListener('contextmenu', (e) => {
+      if (state.listeningAction || findActionForToken('MouseRight')) {
+        if (!$('settingsModal').classList.contains('open')) e.preventDefault();
+      }
+    });
+
+    connectHostWs();
+  </script>
+</body>
+</html>

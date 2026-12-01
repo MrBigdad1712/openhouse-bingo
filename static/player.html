@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Open House Bingo — กระดานผู้เล่น</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --color-primary: #2563EB;
+      --color-secondary: #7C3AED;
+      --color-accent: #F59E0B;
+      --color-bg: #EFF6FF;
+      --color-card: #FFFFFF;
+      --color-text: #0F172A;
+      --color-muted: #475569;
+      --color-border: #DBEAFE;
+      --color-danger: #DC2626;
+      --color-success: #059669;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Chakra Petch', 'Noto Sans Thai', 'Sarabun', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 10% 5%, rgba(37, 99, 235, 0.14), transparent 40%),
+        radial-gradient(circle at 90% 95%, rgba(124, 58, 237, 0.14), transparent 40%),
+        var(--color-bg);
+      color: var(--color-text);
+      min-height: 100dvh;
+      line-height: 1.45;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input { font-family: inherit; }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: max(12px, env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Join Screen */
+    .join-screen {
+      margin: auto 0;
+      background: var(--color-card);
+      border: 2px solid var(--color-border);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 16px 40px -12px rgba(37, 99, 235, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .join-hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .join-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.3);
+    }
+
+    .join-title { font-size: 1.5rem; font-weight: 700; }
+    .join-sub { font-size: 0.95rem; color: var(--color-muted); }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field label { font-size: 0.95rem; font-weight: 700; }
+    .field input {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 1rem;
+      border-radius: 14px;
+      border: 2px solid #CBD5E1;
+      background: #F8FAFC;
+      min-height: 48px;
+    }
+    .field input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      background: #FFFFFF;
+    }
+
+    .color-picker {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .color-chip {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .color-chip.selected {
+      border-color: #0F172A;
+      transform: scale(1.08);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-primary-lg {
+      width: 100%;
+      min-height: 52px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      color: #FFFFFF;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.3);
+    }
+    .btn-primary-lg:active { transform: scale(0.98); }
+
+    /* Game Screen */
+    .player-header {
+      background: var(--color-card);
+      border: 2px solid var(--color-border);
+      border-radius: 18px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .player-identity {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .avatar-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .player-name {
+      font-weight: 700;
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #EFF6FF;
+      color: var(--color-primary);
+      border: 1px solid #BFDBFE;
+    }
+    .status-chip.live { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1.5px solid var(--color-border);
+      background: #F8FAFC;
+      color: var(--color-text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    /* Prompt Ticker */
+    .prompt-banner {
+      background: linear-gradient(135deg, #0F172A, #1E3A8A);
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 60px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+    }
+    .prompt-label {
+      font-size: 0.75rem;
+      color: #93C5FD;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .prompt-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+    .prompt-badge {
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Warning Toast */
+    .feedback-bar {
+      min-height: 38px;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-align: center;
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      color: var(--color-muted);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .feedback-bar.error {
+      background: #FEF2F2;
+      border-color: #FCA5A5;
+      color: #B91C1C;
+    }
+    .feedback-bar.success {
+      background: #ECFDF5;
+      border-color: #6EE7B7;
+      color: #047857;
+    }
+    .feedback-bar.hot {
+      background: #FEF3C7;
+      border-color: #FCD34D;
+      color: #92400E;
+    }
+
+    /* 4x4 Grid */
+    .board-card {
+      background: var(--color-card);
+      border: 2px solid var(--color-border);
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: 0 12px 30px -12px rgba(37, 99, 235, 0.2);
+    }
+
+    .bingo-col-headers {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .bingo-col-letter {
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.35rem;
+      padding: 6px 0;
+      border-radius: 12px;
+      color: #FFFFFF;
+      letter-spacing: 0.06em;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+    }
+    .bingo-col-letter.col-M { background: linear-gradient(135deg, #2563EB, #1D4ED8); }
+    .bingo-col-letter.col-A { background: linear-gradient(135deg, #7C3AED, #6D28D9); }
+    .bingo-col-letter.col-T { background: linear-gradient(135deg, #059669, #047857); }
+    .bingo-col-letter.col-H { background: linear-gradient(135deg, #EA580C, #C2410C); }
+
+    .shuffle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 15px;
+      background: #EFF6FF;
+      border: 2px dashed #93C5FD;
+    }
+    .btn-shuffle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      min-height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #2563EB, #7C3AED);
+      color: #FFFFFF;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      transition: transform 0.14s ease;
+    }
+    .btn-shuffle:active { transform: scale(0.95); }
+    .btn-shuffle:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .bingo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .cell {
+      aspect-ratio: 1 / 1;
+      min-height: 58px;
+      border-radius: 16px;
+      border: 2px solid #CBD5E1;
+      background: #F8FAFC;
+      color: var(--color-text);
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+      transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .cell:active:not(:disabled) { transform: scale(0.94); }
+
+    .cell-text {
+      font-size: clamp(0.96rem, 4.4vw, 1.55rem);
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .cell-text.long {
+      font-size: clamp(0.74rem, 3.1vw, 1.02rem);
+    }
+
+    .cell.marked {
+      background: linear-gradient(145deg, var(--color-primary), var(--color-secondary));
+      border-color: #1D4ED8;
+      color: #FFFFFF;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+      animation: stampPop 0.24s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+    .cell.free {
+      background: linear-gradient(145deg, #F59E0B, #EA580C);
+      border-color: #D97706;
+      color: #FFFFFF;
+    }
+    .cell.win-line {
+      background: linear-gradient(145deg, #10B981, #059669);
+      border-color: #047857;
+      color: #FFFFFF;
+      box-shadow: 0 0 0 3px #A7F3D0;
+    }
+    .cell.rejected {
+      border-color: var(--color-danger);
+      background: #FEE2E2;
+      animation: cellShake 0.36s ease;
+    }
+
+    .cell-check {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      opacity: 0.9;
+    }
+
+    /* Sticky Bottom Action */
+    .bottom-cta-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+      background: rgba(239, 246, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-top: 1.5px solid var(--color-border);
+      z-index: 40;
+    }
+    .bottom-cta-inner {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .btn-bingo {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 16px;
+      border: 2px solid #CBD5E1;
+      background: #E2E8F0;
+      color: #64748B;
+      font-size: 1.12rem;
+      font-weight: 700;
+      cursor: not-allowed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn-bingo.ready {
+      border-color: #B45309;
+      background: linear-gradient(135deg, #F59E0B, #F97316);
+      color: #0F172A;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.45);
+      animation: bingoPulse 0.9s infinite alternate ease-in-out;
+    }
+    .btn-bingo.won {
+      border-color: #047857;
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #FFFFFF;
+      cursor: default;
+      animation: none;
+    }
+
+    /* Winner Banner */
+    .winner-banner {
+      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+      border: 2px solid #F59E0B;
+      border-radius: 18px;
+      padding: 14px 16px;
+      text-align: center;
+      color: #78350F;
+      font-weight: 700;
+    }
+
+    @keyframes stampPop {
+      0% { transform: scale(0.86); }
+      60% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+    @keyframes cellShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes bingoPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.025); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- Join Screen -->
+    <section id="joinScreen" class="join-screen">
+      <div class="join-hero">
+        <div class="join-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <path d="M14 17.5h7M17.5 14v7"/>
+          </svg>
+        </div>
+        <h1 class="join-title">Open House Bingo</h1>
+        <p class="join-sub">มองจอใหญ่ หาช่องให้เจอ แล้วกดบนมือถือให้ไวที่สุด!</p>
+      </div>
+
+      <form id="joinForm" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="field">
+          <label for="playerNameInput">ชื่อเล่นของคุณ</label>
+          <input id="playerNameInput" type="text" maxlength="22" placeholder="เช่น น้องเมย์ / พี่ต้น" required autocomplete="nickname" />
+        </div>
+
+        <div class="field">
+          <label>เลือกสีประจำตัว</label>
+          <div class="color-picker" id="colorPicker">
+            <button type="button" class="color-chip selected" data-color="#2563EB" style="background:#2563EB;" aria-label="สีน้ำเงิน"></button>
+            <button type="button" class="color-chip" data-color="#7C3AED" style="background:#7C3AED;" aria-label="สีม่วง"></button>
+            <button type="button" class="color-chip" data-color="#EC4899" style="background:#EC4899;" aria-label="สีชมพู"></button>
+            <button type="button" class="color-chip" data-color="#059669" style="background:#059669;" aria-label="สีเขียว"></button>
+            <button type="button" class="color-chip" data-color="#EA580C" style="background:#EA580C;" aria-label="สีส้ม"></button>
+            <button type="button" class="color-chip" data-color="#0891B2" style="background:#0891B2;" aria-label="สีฟ้า"></button>
+          </div>
+        </div>
+
+        <button class="btn-primary-lg" type="submit" id="btnJoin">เข้าห้องเล่นเลย!</button>
+        <p id="joinError" style="color:#DC2626; font-size:0.9rem; text-align:center; display:none;"></p>
+      </form>
+    </section>
+
+    <!-- Game Screen -->
+    <section id="gameScreen" style="display:none; flex-direction:column; gap:11px;">
+      <header class="player-header">
+        <div class="player-identity">
+          <span id="playerDot" class="avatar-dot"></span>
+          <span id="playerNameLabel" class="player-name">ผู้เล่น</span>
+        </div>
+        <div class="header-right">
+          <span id="roundStatusChip" class="status-chip">รอบ 1</span>
+          <button id="btnMobileSound" class="btn-icon" type="button" aria-label="เปิดหรือปิดเสียงกด">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="prompt-banner" aria-live="polite">
+        <div style="min-width:0;">
+          <div class="prompt-label" id="promptLabel">ดูที่จอใหญ่หน้าบูธ</div>
+          <div class="prompt-value" id="promptValue">รอพิธีกรสุ่มแต้ม...</div>
+        </div>
+        <div class="prompt-badge" id="calledCountBadge">0 / 40</div>
+      </div>
+
+      <div id="feedbackBar" class="feedback-bar" aria-live="assertive">
+        กติกา: กดได้เฉพาะช่องที่ออกแล้วเท่านั้นนะคะ!
+      </div>
+
+      <div id="winnerBanner" class="winner-banner" style="display:none;"></div>
+
+      <div id="shuffleBar" class="shuffle-bar" style="display:none;">
+        <span style="font-size:0.84rem; font-weight:700; color:#1E40AF;">ยังไม่เริ่มสุ่ม เปลี่ยนกระดานได้เรื่อย ๆ!</span>
+        <button id="btnShuffleBoard" class="btn-shuffle" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" x2="21" y1="20" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" x2="21" y1="15" y2="21"/><line x1="4" x2="9" y1="4" y2="9"/></svg>
+          สุ่มกระดานใหม่
+        </button>
+      </div>
+
+      <div class="board-card">
+        <div id="colHeaders" class="bingo-col-headers">
+          <div class="bingo-col-letter col-M">M</div>
+          <div class="bingo-col-letter col-A">A</div>
+          <div class="bingo-col-letter col-T">T</div>
+          <div class="bingo-col-letter col-H">H</div>
+        </div>
+        <div id="bingoGrid" class="bingo-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="bottomCtaBar" class="bottom-cta-bar" style="display:none;">
+    <div class="bottom-cta-inner">
+      <button id="btnClaimBingo" class="btn-bingo" type="button" disabled>
+        ยังกด BINGO ไม่ได้ (ต้องครบแถวก่อน)
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const PLAYER_ID_KEY = 'oh_bingo_player_id';
+    const PLAYER_NAME_KEY = 'oh_bingo_player_name';
+    const PLAYER_COLOR_KEY = 'oh_bingo_player_color';
+
+    const app = {
+      playerId: localStorage.getItem(PLAYER_ID_KEY) || '',
+      selectedColor: localStorage.getItem(PLAYER_COLOR_KEY) || '#2563EB',
+      state: null,
+      ws: null,
+      soundOn: true,
+      audioCtx: null,
+      feedbackTimer: null,
+      lastRoundId: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function ensureAudioCtx() {
+      if (!app.audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) app.audioCtx = new Ctx();
+      }
+      if (app.audioCtx && app.audioCtx.state === 'suspended') {
+        app.audioCtx.resume().catch(() => {});
+      }
+      return app.audioCtx;
+    }
+
+    function playPop(ok = true) {
+      if (!app.soundOn) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = ok ? 'sine' : 'sawtooth';
+      osc.frequency.setValueAtTime(ok ? 620 : 170, now);
+      if (ok) osc.frequency.exponentialRampToValueAtTime(920, now + 0.08);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (ok ? 0.1 : 0.16));
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.18);
+    }
+
+    function setFeedback(text, kind = 'normal', durationMs = 2200) {
+      const bar = $('feedbackBar');
+      bar.textContent = text;
+      bar.className = `feedback-bar ${kind}`;
+      if (app.feedbackTimer) clearTimeout(app.feedbackTimer);
+      if (durationMs > 0) {
+        app.feedbackTimer = setTimeout(() => {
+          if (app.state?.one_away) {
+            bar.textContent = 'อีกแค่ 1 ช่องจะบิงโกแล้ว! ตั้งใจดูจอนะ!';
+            bar.className = 'feedback-bar hot';
+          } else {
+            bar.textContent = 'แต้มออกแล้วรีบหาบนกระดานแล้วกดเองเลย!';
+            bar.className = 'feedback-bar';
+          }
+        }, durationMs);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderPlayer(s) {
+      app.state = s;
+      $('joinScreen').style.display = 'none';
+      $('gameScreen').style.display = 'flex';
+      $('bottomCtaBar').style.display = 'block';
+
+      if (app.lastRoundId !== null && app.lastRoundId !== s.round_id) {
+        setFeedback('เริ่มรอบใหม่แล้ว! ได้กระดานใหม่เรียบร้อย', 'success', 2600);
+      }
+      app.lastRoundId = s.round_id;
+
+      $('playerDot').style.background = s.color;
+      $('playerNameLabel').textContent = s.name;
+      $('roundStatusChip').textContent = `รอบ ${s.round_id}`;
+      $('roundStatusChip').className = s.status === 'playing' ? 'status-chip live' : 'status-chip';
+
+      $('calledCountBadge').textContent = `${s.called_count} / ${s.total_pool}`;
+
+      if (s.is_spinning) {
+        $('promptLabel').textContent = 'เตรียมตัวให้พร้อม!';
+        $('promptValue').textContent = 'จอใหญ่กำลังสุ่มแต้ม...';
+      } else if (s.hide_prompt_on_mobile) {
+        $('promptLabel').textContent = 'โหมดดูจอใหญ่เท่านั้น';
+        $('promptValue').textContent = s.status === 'playing' ? 'เงยหน้าดูแต้มที่จอใหญ่หน้าบูธได้เลย!' : 'รอพิธีกรเริ่มเกม...';
+      } else if (s.current_prompt) {
+        $('promptLabel').textContent = s.mode === 'quiz' ? 'โจทย์ล่าสุด (หาคำตอบด้านล่าง)' : 'แต้มล่าสุดที่ออกแล้ว';
+        $('promptValue').textContent = s.current_prompt.answer && s.mode === 'quiz'
+          ? `${s.current_prompt.prompt} → ${s.current_prompt.answer}`
+          : s.current_prompt.prompt;
+      } else {
+        $('promptLabel').textContent = 'สถานะห้อง';
+        $('promptValue').textContent = s.status === 'playing' ? 'รอสุ่มแต้มแรก...' : 'รอพิธีกรเริ่มเกม...';
+      }
+
+      // Winner banner
+      if (s.is_winner) {
+        $('winnerBanner').style.display = 'block';
+        $('winnerBanner').textContent = `ยินดีด้วย! คุณชนะ BINGO! อันดับที่ #${s.win_rank} โชว์หน้าจอนี้รับรางวัลได้เลย!`;
+      } else if (s.winners && s.winners.length > 0) {
+        $('winnerBanner').style.display = 'block';
+        const names = s.winners.map((w) => `#${w.rank} ${w.name}`).join(' · ');
+        $('winnerBanner').textContent = s.status === 'ended'
+          ? `จบรอบแล้ว! ผู้ชนะ: ${names}`
+          : `ผู้ชนะล่าสุด: ${names} (ยังลุ้นรางวัลที่เหลือต่อได้!)`;
+      } else {
+        $('winnerBanner').style.display = 'none';
+      }
+
+      // Board headers (M-A-T-H always shown)
+      $('colHeaders').style.display = 'grid';
+
+      // Shuffle bar (only available before the first draw starts)
+      $('shuffleBar').style.display = s.can_shuffle ? 'flex' : 'none';
+
+      // Build winning cell lookup
+      const winSet = new Set();
+      (s.winning_lines || []).forEach((line) => {
+        line.forEach(([r, c]) => winSet.add(`${r}-${c}`));
+      });
+
+      const grid = $('bingoGrid');
+      grid.innerHTML = '';
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const cell = s.board[r][c];
+          const isMarked = s.marked[r][c];
+          const isWin = winSet.has(`${r}-${c}`);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cell';
+          if (cell.is_free) btn.classList.add('free');
+          else if (isWin) btn.classList.add('win-line');
+          else if (isMarked) btn.classList.add('marked');
+
+          const isLong = String(cell.text).length >= 5;
+          btn.innerHTML = `
+            <span class="cell-text ${isLong ? 'long' : ''}">${escapeHtml(cell.text)}</span>
+            ${(isMarked && !cell.is_free) ? '<span class="cell-check" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>' : ''}
+          `;
+          btn.setAttribute('aria-pressed', isMarked ? 'true' : 'false');
+          btn.addEventListener('click', () => handleTap(r, c, btn));
+          grid.appendChild(btn);
+        }
+      }
+
+      // Bottom BINGO CTA
+      const cta = $('btnClaimBingo');
+      if (s.is_winner) {
+        cta.disabled = true;
+        cta.className = 'btn-bingo won';
+        cta.textContent = `คุณ BINGO! อันดับที่ #${s.win_rank}`;
+      } else if (s.can_bingo && s.status === 'playing') {
+        cta.disabled = false;
+        cta.className = 'btn-bingo ready';
+        cta.textContent = 'ครบแถวแล้ว! กด BINGO! เลย!';
+      } else {
+        cta.disabled = true;
+        cta.className = 'btn-bingo';
+        cta.textContent = s.status === 'ended'
+          ? 'รอบนี้จบแล้ว รอพิธีกรเริ่มรอบใหม่'
+          : s.one_away
+            ? 'อีกแค่ 1 ช่อง! รีบหาแล้วกดให้ครบ!'
+            : 'กดช่องให้ครบแถว แล้วปุ่ม BINGO จะเปิดให้กด';
+      }
+    }
+
+    async function handleTap(r, c, btnEl) {
+      ensureAudioCtx();
+      if (!app.state || app.state.board[r][c].is_free || app.state.marked[r][c]) return;
+
+      const res = await fetch('/api/player/tap', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ player_id: app.playerId, r, c }),
+      });
+      const data = await res.json();
+
+      if (!data.ok) {
+        playPop(false);
+        if (navigator.vibrate) navigator.vibrate([25, 30, 25]);
+        btnEl.classList.remove('rejected');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('rejected');
+        setTimeout(() => btnEl.classList.remove('rejected'), 420);
+        setFeedback(data.message || 'ยังไม่ออกนะ! ดูจอใหญ่ก่อน', 'error', 2000);
+        return;
+      }
+
+      playPop(true);
+      if (navigator.vibrate) navigator.vibrate(15);
+      if (data.snapshot) {
+        renderPlayer(data.snapshot);
+        if (data.can_bingo) {
+          setFeedback('ครบแถวแล้ว! รีบกดปุ่ม BINGO สีทองด้านล่างเลย!', 'hot', 0);
+        } else if (data.snapshot.one_away) {
+          setFeedback('อีกแค่ 1 ช่องจะบิงโกแล้ว!', 'hot', 2400);
+        } else {
+          setFeedback('เย้! กดถูกช่องแล้ว', 'success', 1200);
+        }
+      }
+    }
+
+    async function claimBingo() {
+      ensureAudioCtx();
+      const cta = $('btnClaimBingo');
+      cta.disabled = true;
+      const res = await fetch('/api/player/bingo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ player_id: app.playerId }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        setFeedback(data.message || 'ยังไม่ครบแถวนะคะ', 'error', 2200);
+        if (app.state) renderPlayer(app.state);
+        return;
+      }
+      if (navigator.vibrate) navigator.vibrate([40, 40, 80]);
+      if (data.snapshot) renderPlayer(data.snapshot);
+    }
+
+    function connectPlayerWs() {
+      if (!app.playerId) return;
+      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const ws = new WebSocket(`${proto}//${window.location.host}/ws/player/${encodeURIComponent(app.playerId)}`);
+      app.ws = ws;
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === 'player_state') {
+          renderPlayer(msg);
+        } else if (msg.type === 'spin_started' && app.state) {
+          app.state.is_spinning = true;
+          app.state.can_shuffle = false;
+          renderPlayer(app.state);
+        } else if (msg.type === 'kicked_reset') {
+          app.playerId = '';
+          localStorage.removeItem(PLAYER_ID_KEY);
+          app.state = null;
+          $('gameScreen').style.display = 'none';
+          $('bottomCtaBar').style.display = 'none';
+          $('joinScreen').style.display = 'flex';
+        }
+      };
+      ws.onopen = () => {
+        if (app.wsPingTimer) clearInterval(app.wsPingTimer);
+        app.wsPingTimer = setInterval(() => {
+          if (ws.readyState === WebSocket.OPEN) ws.send('ping');
+        }, 25000);
+      };
+      ws.onclose = () => {
+        if (app.wsPingTimer) clearInterval(app.wsPingTimer);
+        setTimeout(connectPlayerWs, 1600);
+      };
+    }
+
+    async function joinGame(name, color, existingId = '') {
+      const res = await fetch('/api/player/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ player_id: existingId || null, name, color }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || 'ไม่สามารถเข้าห้องได้');
+      }
+      const snap = await res.json();
+      app.playerId = snap.player_id;
+      localStorage.setItem(PLAYER_ID_KEY, snap.player_id);
+      localStorage.setItem(PLAYER_NAME_KEY, snap.name);
+      localStorage.setItem(PLAYER_COLOR_KEY, snap.color);
+      renderPlayer(snap);
+      connectPlayerWs();
+    }
+
+    // Color picker
+    document.querySelectorAll('.color-chip').forEach((chip) => {
+      if (chip.dataset.color === app.selectedColor) {
+        document.querySelectorAll('.color-chip').forEach((c) => c.classList.remove('selected'));
+        chip.classList.add('selected');
+      }
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.color-chip').forEach((c) => c.classList.remove('selected'));
+        chip.classList.add('selected');
+        app.selectedColor = chip.dataset.color;
+      });
+    });
+
+    $('joinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      ensureAudioCtx();
+      $('joinError').style.display = 'none';
+      const name = $('playerNameInput').value.trim();
+      try {
+        await joinGame(name, app.selectedColor, app.playerId);
+      } catch (err) {
+        $('joinError').textContent = err.message;
+        $('joinError').style.display = 'block';
+      }
+    });
+
+    async function shuffleBoard() {
+      ensureAudioCtx();
+      const btn = $('btnShuffleBoard');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/player/shuffle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ player_id: app.playerId }),
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          setFeedback(data.message || 'เริ่มสุ่มแล้ว เปลี่ยนกระดานไม่ได้ค่ะ', 'error', 2000);
+          $('shuffleBar').style.display = 'none';
+          return;
+        }
+        playPop(true);
+        if (navigator.vibrate) navigator.vibrate(12);
+        if (data.snapshot) renderPlayer(data.snapshot);
+        setFeedback('สุ่มกระดาน M-A-T-H ใหม่เรียบร้อย!', 'success', 1200);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    $('btnShuffleBoard').addEventListener('click', shuffleBoard);
+    $('btnClaimBingo').addEventListener('click', claimBingo);
+    $('btnMobileSound').addEventListener('click', () => {
+      app.soundOn = !app.soundOn;
+      $('btnMobileSound').style.opacity = app.soundOn ? '1' : '0.45';
+    });
+
+    // Auto-reconnect saved player if server restarted or page reloaded
+    (async function tryAutoResume() {
+      const savedName = localStorage.getItem(PLAYER_NAME_KEY);
+      if (savedName) $('playerNameInput').value = savedName;
+      if (app.playerId && savedName) {
+        try {
+          await joinGame(savedName, app.selectedColor, app.playerId);
+        } catch (e) {
+          // Stay on join form
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
