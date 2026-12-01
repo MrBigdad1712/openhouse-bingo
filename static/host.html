@@ -1460,7 +1460,10 @@
       pendingDoubleTimer: null,
       toastHideTimer: null,
       speechSeq: 0,
+      speechStartTimer: null,
       speechRepeatTimer: null,
+      ttsAbortController: null,
+      lastRevealedKey: '',
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1510,43 +1513,84 @@
       notes.forEach((n, idx) => playTone(n, 0.28, 'triangle', 0.22, idx * 0.09));
     }
 
-    async function speakThai(text, repeatCount = 1) {
-      if (!state.soundEnabled || !text) return;
+    function stopSpeech() {
       state.speechSeq += 1;
-      const mySeq = state.speechSeq;
+      if (state.speechStartTimer) {
+        clearTimeout(state.speechStartTimer);
+        state.speechStartTimer = null;
+      }
       if (state.speechRepeatTimer) {
         clearTimeout(state.speechRepeatTimer);
         state.speechRepeatTimer = null;
       }
+      if (state.ttsAbortController) {
+        try { state.ttsAbortController.abort(); } catch (e) {}
+        state.ttsAbortController = null;
+      }
       if (state.currentAudio) {
-        state.currentAudio.pause();
+        try {
+          state.currentAudio.onended = null;
+          state.currentAudio.onerror = null;
+          state.currentAudio.pause();
+          state.currentAudio.currentTime = 0;
+        } catch (e) {}
         state.currentAudio = null;
       }
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    async function speakThai(text, repeatCount = 1) {
+      stopSpeech();
+      if (!state.soundEnabled || !text) return;
+      const mySeq = state.speechSeq;
 
       const voice = state.host?.voice_id || 'female';
       const url = `/api/tts?text=${encodeURIComponent(text)}&voice=${encodeURIComponent(voice)}`;
+      const controller = new AbortController();
+      state.ttsAbortController = controller;
+
       let blob = null;
       try {
-        const res = await fetch(url);
+        const res = await fetch(url, { signal: controller.signal });
         if (res.ok) blob = await res.blob();
-      } catch (e) {}
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+      } finally {
+        if (state.ttsAbortController === controller) state.ttsAbortController = null;
+      }
 
-      if (mySeq !== state.speechSeq) return;
+      if (mySeq !== state.speechSeq || !state.soundEnabled) return;
 
       if (blob) {
         const playOnce = (remaining) => {
-          if (mySeq !== state.speechSeq || remaining <= 0) return;
+          if (mySeq !== state.speechSeq || remaining <= 0 || !state.soundEnabled) return;
+          if (state.currentAudio) {
+            try {
+              state.currentAudio.onended = null;
+              state.currentAudio.pause();
+            } catch (e) {}
+            state.currentAudio = null;
+          }
           const audioUrl = URL.createObjectURL(blob);
           const audio = new Audio(audioUrl);
           state.currentAudio = audio;
           audio.onended = () => {
             URL.revokeObjectURL(audioUrl);
-            if (remaining > 1 && mySeq === state.speechSeq) {
-              state.speechRepeatTimer = setTimeout(() => playOnce(remaining - 1), 650);
+            if (state.currentAudio === audio) state.currentAudio = null;
+            if (remaining > 1 && mySeq === state.speechSeq && state.soundEnabled) {
+              state.speechRepeatTimer = setTimeout(() => playOnce(remaining - 1), 750);
             }
           };
-          audio.play().catch(() => URL.revokeObjectURL(audioUrl));
+          audio.onerror = () => {
+            URL.revokeObjectURL(audioUrl);
+            if (state.currentAudio === audio) state.currentAudio = null;
+          };
+          audio.play().catch(() => {
+            URL.revokeObjectURL(audioUrl);
+            if (state.currentAudio === audio) state.currentAudio = null;
+          });
         };
         playOnce(repeatCount);
         return;
@@ -1554,13 +1598,14 @@
 
       if ('speechSynthesis' in window) {
         const speakBrowserOnce = (remaining) => {
-          if (mySeq !== state.speechSeq || remaining <= 0) return;
+          if (mySeq !== state.speechSeq || remaining <= 0 || !state.soundEnabled) return;
+          window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = 'th-TH';
           utter.rate = 0.96;
           utter.onend = () => {
-            if (remaining > 1 && mySeq === state.speechSeq) {
-              state.speechRepeatTimer = setTimeout(() => speakBrowserOnce(remaining - 1), 650);
+            if (remaining > 1 && mySeq === state.speechSeq && state.soundEnabled) {
+              state.speechRepeatTimer = setTimeout(() => speakBrowserOnce(remaining - 1), 750);
             }
           };
           window.speechSynthesis.speak(utter);
@@ -1910,6 +1955,14 @@
     }
 
     function connectHostWs() {
+      if (state.ws) {
+        try {
+          state.ws.onopen = null;
+          state.ws.onmessage = null;
+          state.ws.onclose = null;
+          state.ws.close();
+        } catch (e) {}
+      }
       const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const ws = new WebSocket(`${proto}//${window.location.host}/ws/host`);
       state.ws = ws;
@@ -1919,19 +1972,28 @@
         if (msg.type === 'host_state') {
           renderHost(msg);
         } else if (msg.type === 'spin_started') {
+          stopSpeech();
           startSpinAnimation(msg.preview_prompts, msg.duration_ms, msg.mode);
         } else if (msg.type === 'item_revealed') {
           if (state.spinInterval) {
             clearInterval(state.spinInterval);
             state.spinInterval = null;
           }
+          const revealKey = `${state.host?.round_id || 0}:${msg.item?.id || ''}`;
+          if (revealKey && state.lastRevealedKey === revealKey) return;
+          state.lastRevealedKey = revealKey;
+
+          stopSpeech();
           playRevealChime();
           const speech = msg.item?.speech || msg.item?.prompt || '';
-          setTimeout(() => speakThai(speech, 2), 260);
+          state.speechStartTimer = setTimeout(() => {
+            state.speechStartTimer = null;
+            speakThai(speech, 2);
+          }, 300);
         } else if (msg.type === 'winner_announced') {
           const w = msg.winner;
           if (w) {
-            speakThai(`บิงโก! ยินดีด้วยกับ ${w.name} อันดับที่ ${w.rank} ค่ะ`);
+            speakThai(`บิงโก! ยินดีด้วยกับ ${w.name} อันดับที่ ${w.rank} ค่ะ`, 1);
           }
         }
       };
@@ -1951,6 +2013,7 @@
 
     async function drawNext() {
       ensureAudioCtx();
+      stopSpeech();
       await fetch('/api/host/draw', { method: 'POST' });
     }
 
@@ -1996,6 +2059,7 @@
     $('btnSoundToggle').addEventListener('click', () => {
       ensureAudioCtx();
       state.soundEnabled = !state.soundEnabled;
+      if (!state.soundEnabled) stopSpeech();
       $('soundLabel').textContent = state.soundEnabled ? 'เสียงพูด: เปิด' : 'เสียงพูด: ปิด';
       $('btnSoundToggle').className = state.soundEnabled ? 'btn btn-active' : 'btn btn-secondary';
     });
