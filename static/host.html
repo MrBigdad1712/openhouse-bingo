@@ -1186,7 +1186,10 @@
               <img id="qrImage" src="/api/qr.png" alt="QR Code สำหรับผู้เล่นสแกนเข้าเกม" />
             </div>
             <div class="qr-info">
-              <div id="urlBadge" class="pill" style="align-self:flex-start;">ลิงก์ Wi-Fi บูธ</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <div id="urlBadge" class="pill">ลิงก์ Wi-Fi บูธ</div>
+                <div id="roundCodePill" class="pill warn">รหัสรอบ: ------</div>
+              </div>
               <div id="activeUrlText" class="url-box">กำลังโหลด URL...</div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button id="btnSwitchUrlMode" class="btn btn-secondary" type="button" style="padding:6px 10px; min-height:36px; font-size:0.82rem; display:none;">สลับ 4G / Wi-Fi</button>
@@ -1370,6 +1373,7 @@
         <button id="btnCloseQrModal" class="btn btn-secondary" type="button" style="min-height:36px; padding:6px 12px;">ปิด</button>
       </div>
       <img id="qrZoomImage" src="/api/qr.png" alt="QR Code ขยายใหญ่" />
+      <div id="qrZoomCode" style="font-size:1.3rem; font-weight:700; color:#1D4ED8; margin-bottom:8px; letter-spacing:0.12em;">รหัสรอบ: ------</div>
       <div id="qrZoomUrl" class="url-box" style="font-size:1.05rem;"></div>
       <p style="margin-top:10px; color: var(--color-muted); font-size:0.95rem;">เปิดกล้องมือถือหรือ LINE สแกนได้เลย ไม่ต้องติดตั้งแอป!</p>
     </div>
@@ -1688,13 +1692,15 @@
         .replace(/>/g, '&gt;');
     }
 
-    function getActiveDisplayUrl(urls) {
+    function getActiveDisplayUrl(urls, roundCode) {
+      const code = roundCode || urls?.round_code || '';
+      const suffix = code ? `/?code=${encodeURIComponent(code)}` : '';
       const isCloudHost = !['127.0.0.1', 'localhost'].includes(window.location.hostname);
-      if (isCloudHost && !urls?.public_url) return window.location.origin;
-      if (!urls) return window.location.origin;
+      if (isCloudHost && !urls?.public_url) return `${window.location.origin}${suffix}`;
+      if (!urls) return `${window.location.origin}${suffix}`;
       if (state.urlPreference === 'local' && !isCloudHost) return urls.local_url;
       if (state.urlPreference === 'public' && urls.public_url) return urls.public_url;
-      return urls.public_url || (isCloudHost ? window.location.origin : urls.local_url);
+      return urls.public_url || (isCloudHost ? `${window.location.origin}${suffix}` : urls.local_url);
     }
 
     function renderMasterBoard(h) {
@@ -1872,8 +1878,11 @@
       $('statOneAway').textContent = String(h.one_away_count);
       $('statWinners').textContent = `${h.winners.length}/${h.max_winners}`;
 
-      // QR & URLs
-      const activeUrl = getActiveDisplayUrl(h.urls);
+      // QR & URLs (auto-rotates every round!)
+      const rCode = h.round_code || h.urls?.round_code || '';
+      $('roundCodePill').textContent = `รหัสรอบ: ${rCode}`;
+      $('qrZoomCode').textContent = `รหัสรอบ: ${rCode}`;
+      const activeUrl = getActiveDisplayUrl(h.urls, rCode);
       $('activeUrlText').textContent = activeUrl;
       $('qrZoomUrl').textContent = activeUrl;
       const qrSrc = `/api/qr.png?url=${encodeURIComponent(activeUrl)}`;
@@ -2094,11 +2103,13 @@
     });
 
     $('btnNewRound').addEventListener('click', async () => {
+      if (!confirm('เริ่มรอบใหม่? ระบบจะดีดผู้เล่นเดิมออกทั้งหมดและเปลี่ยน QR Code ใหม่ทันทีค่ะ')) return;
       ensureAudioCtx();
+      stopSpeech();
       state.knownWinnersCount = 0;
       $('winnerSpotlight').classList.remove('open');
-      await fetch('/api/host/new-round', { method: 'POST' });
-      speakThai('เริ่มเกมรอบใหม่ได้เลยค่ะ');
+      await fetch('/api/host/new-round?reset_players=true', { method: 'POST' });
+      speakThai('เริ่มรอบใหม่แล้วค่ะ กรุณาสแกนคิวอาร์โค้ดใหม่หน้าบูธได้เลยค่ะ', 1);
     });
 
     $('btnSwitchUrlMode').addEventListener('click', () => {
@@ -2287,12 +2298,13 @@
       }, durationMs);
     }
 
-    async function executeNewRound(resetPlayers = false) {
+    async function executeNewRound(resetPlayers = true) {
       ensureAudioCtx();
+      stopSpeech();
       state.knownWinnersCount = 0;
       $('winnerSpotlight').classList.remove('open');
-      await fetch(`/api/host/new-round${resetPlayers ? '?reset_players=true' : ''}`, { method: 'POST' });
-      speakThai(resetPlayers ? 'ล้างรายชื่อและเริ่มเกมใหม่ได้เลยค่ะ' : 'เริ่มเกมรอบใหม่ได้เลยค่ะ');
+      await fetch(`/api/host/new-round?reset_players=${resetPlayers ? 'true' : 'false'}`, { method: 'POST' });
+      speakThai('เริ่มรอบใหม่แล้วค่ะ กรุณาสแกนคิวอาร์โค้ดใหม่หน้าบูธได้เลยค่ะ', 1);
     }
 
     function triggerRemoteAction(actionId) {
@@ -2313,13 +2325,8 @@
           state.pendingDoubleAction = null;
           state.pendingDoubleTimer = null;
           playRevealChime();
-          if (actionId === 'resetAll') {
-            showRemoteToast('ล้างรายชื่อผู้เล่นและเริ่มเกมใหม่แล้ว!', 'ผู้เล่นสแกน QR เข้าใหม่ได้เลยค่ะ', 2200, true);
-            executeNewRound(true);
-          } else {
-            showRemoteToast('เริ่มรอบใหม่เรียบร้อย!', 'แจกกระดาน 4×4 ใหม่ให้ทุกคนแล้วค่ะ', 2200, true);
-            executeNewRound(false);
-          }
+          showRemoteToast('เริ่มรอบใหม่ & เปลี่ยน QR Code แล้ว!', 'ดีดผู้เล่นเดิมออกทั้งหมดแล้ว ให้สแกน QR ใหม่เข้าเล่นได้เลยค่ะ', 2600, true);
+          executeNewRound(true);
           return;
         }
         // First press: arm 3.2-second double-press window

@@ -496,7 +496,14 @@
         <p class="join-sub">มองจอใหญ่ หาช่องให้เจอ แล้วกดบนมือถือให้ไวที่สุด!</p>
       </div>
 
+      <div id="kickedNotice" style="display:none; padding:12px 14px; border-radius:14px; background:#FEF3C7; border:2px solid #F59E0B; color:#92400E; font-weight:700; font-size:0.92rem; text-align:center;"></div>
+
       <form id="joinForm" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="field" id="roomCodeField">
+          <label for="roomCodeInput">รหัสรอบ (ได้จากการสแกน QR หน้าบูธ)</label>
+          <input id="roomCodeInput" type="text" maxlength="10" placeholder="สแกน QR หน้าบูธ หรือกรอกรหัส 6 ตัว" required autocomplete="off" style="text-transform:uppercase; letter-spacing:0.12em; font-weight:700;" />
+        </div>
+
         <div class="field">
           <label for="playerNameInput">ชื่อเล่นของคุณ</label>
           <input id="playerNameInput" type="text" maxlength="22" placeholder="เช่น น้องเมย์ / พี่ต้น" required autocomplete="nickname" />
@@ -580,10 +587,14 @@
     const PLAYER_ID_KEY = 'oh_bingo_player_id';
     const PLAYER_NAME_KEY = 'oh_bingo_player_name';
     const PLAYER_COLOR_KEY = 'oh_bingo_player_color';
+    const PLAYER_CODE_KEY = 'oh_bingo_round_code';
+
+    const urlCode = (new URLSearchParams(window.location.search).get('code') || '').trim().toUpperCase();
 
     const app = {
       playerId: localStorage.getItem(PLAYER_ID_KEY) || '',
       selectedColor: localStorage.getItem(PLAYER_COLOR_KEY) || '#2563EB',
+      roomCode: urlCode,
       state: null,
       ws: null,
       soundOn: true,
@@ -824,8 +835,18 @@
           renderPlayer(app.state);
         } else if (msg.type === 'kicked_reset') {
           app.playerId = '';
+          app.roomCode = '';
           localStorage.removeItem(PLAYER_ID_KEY);
+          localStorage.removeItem(PLAYER_CODE_KEY);
           app.state = null;
+          if (app.ws) {
+            try { app.ws.onclose = null; app.ws.close(); } catch (e) {}
+            app.ws = null;
+          }
+          try { window.history.replaceState({}, '', '/'); } catch (e) {}
+          $('roomCodeInput').value = '';
+          $('kickedNotice').textContent = msg.message || 'เริ่มรอบใหม่แล้ว! กรุณาสแกน QR Code รอบใหม่ที่หน้าบูธเพื่อเข้าเล่นค่ะ';
+          $('kickedNotice').style.display = 'block';
           $('gameScreen').style.display = 'none';
           $('bottomCtaBar').style.display = 'none';
           $('joinScreen').style.display = 'flex';
@@ -843,11 +864,12 @@
       };
     }
 
-    async function joinGame(name, color, existingId = '') {
+    async function joinGame(name, color, roomCode, existingId = '') {
+      const cleanCode = (roomCode || '').trim().toUpperCase();
       const res = await fetch('/api/player/join', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ player_id: existingId || null, name, color }),
+        body: JSON.stringify({ player_id: existingId || null, name, color, room_code: cleanCode }),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
@@ -855,9 +877,12 @@
       }
       const snap = await res.json();
       app.playerId = snap.player_id;
+      app.roomCode = cleanCode;
       localStorage.setItem(PLAYER_ID_KEY, snap.player_id);
       localStorage.setItem(PLAYER_NAME_KEY, snap.name);
       localStorage.setItem(PLAYER_COLOR_KEY, snap.color);
+      localStorage.setItem(PLAYER_CODE_KEY, cleanCode);
+      $('kickedNotice').style.display = 'none';
       renderPlayer(snap);
       connectPlayerWs();
     }
@@ -880,8 +905,9 @@
       ensureAudioCtx();
       $('joinError').style.display = 'none';
       const name = $('playerNameInput').value.trim();
+      const code = $('roomCodeInput').value.trim().toUpperCase();
       try {
-        await joinGame(name, app.selectedColor, app.playerId);
+        await joinGame(name, app.selectedColor, code, app.playerId);
       } catch (err) {
         $('joinError').textContent = err.message;
         $('joinError').style.display = 'block';
@@ -920,15 +946,21 @@
       $('btnMobileSound').style.opacity = app.soundOn ? '1' : '0.45';
     });
 
-    // Auto-reconnect saved player if server restarted or page reloaded
+    // Auto-fill code from QR URL and only auto-resume if same active round code
     (async function tryAutoResume() {
       const savedName = localStorage.getItem(PLAYER_NAME_KEY);
+      const savedCode = localStorage.getItem(PLAYER_CODE_KEY) || '';
       if (savedName) $('playerNameInput').value = savedName;
-      if (app.playerId && savedName) {
+      if (urlCode) {
+        $('roomCodeInput').value = urlCode;
+      }
+      if (app.playerId && savedName && urlCode && urlCode === savedCode) {
         try {
-          await joinGame(savedName, app.selectedColor, app.playerId);
+          await joinGame(savedName, app.selectedColor, urlCode, app.playerId);
         } catch (e) {
-          // Stay on join form
+          localStorage.removeItem(PLAYER_ID_KEY);
+          localStorage.removeItem(PLAYER_CODE_KEY);
+          app.playerId = '';
         }
       }
     })();

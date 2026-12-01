@@ -34,6 +34,12 @@ STATIC_DIR = BASE_DIR / "static"
 AUDIO_CACHE_DIR = BASE_DIR / "audio_cache"
 AUDIO_CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
+CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def generate_round_code(length: int = 6) -> str:
+    return "".join(random.choices(CODE_ALPHABET, k=length))
+
 
 def get_lan_ip() -> str:
     try:
@@ -47,6 +53,7 @@ def get_lan_ip() -> str:
 class GameState:
     def __init__(self) -> None:
         self.round_id: int = 1
+        self.round_code: str = generate_round_code()
         self.status: str = "lobby"  # lobby | playing | ended
         self.mode: str = "numbers"  # numbers | quiz
         self.number_pool: int = 40  # 24 | 40 | 60 (M-A-T-H 4 columns)
@@ -102,11 +109,12 @@ class GameState:
         self.is_spinning = False
         self.winners = []
 
-    def new_round(self, reset_players: bool = False) -> None:
+    def new_round(self, reset_players: bool = True) -> None:
         if self.spin_task and not self.spin_task.done():
             self.spin_task.cancel()
         self.round_id += 1
-        self.status = "playing"
+        self.round_code = generate_round_code()
+        self.status = "lobby"
         self.rebuild_pool()
         if reset_players:
             self.players.clear()
@@ -147,11 +155,14 @@ class GameState:
 
     def get_urls(self) -> dict[str, str]:
         lan_ip = get_lan_ip()
-        local_url = f"http://{lan_ip}:{self.port}"
+        base_local = f"http://{lan_ip}:{self.port}"
+        local_url = f"{base_local}/?code={self.round_code}"
+        public_url = f"{self.public_url}/?code={self.round_code}" if self.public_url else ""
         return {
             "local_url": local_url,
-            "public_url": self.public_url,
-            "active_url": self.public_url or local_url,
+            "public_url": public_url,
+            "active_url": public_url or local_url,
+            "round_code": self.round_code,
         }
 
     def host_snapshot(self) -> dict[str, Any]:
@@ -179,6 +190,7 @@ class GameState:
         return {
             "type": "host_state",
             "round_id": self.round_id,
+            "round_code": self.round_code,
             "status": self.status,
             "mode": self.mode,
             "number_pool": self.number_pool,
@@ -624,13 +636,16 @@ async def host_toggle_reveal():
 
 
 @app.post("/api/host/new-round")
-async def host_new_round(reset_players: bool = Query(False)):
+async def host_new_round(reset_players: bool = Query(True)):
     state.new_round(reset_players=reset_players)
     if reset_players:
-        await broadcast_all({"type": "kicked_reset"})
+        await broadcast_all({
+            "type": "kicked_reset",
+            "message": "เริ่มรอบใหม่แล้ว! กรุณาสแกน QR Code รอบใหม่ที่หน้าบูธเพื่อเข้าเล่นค่ะ",
+        })
     else:
         await broadcast_all({"type": "round_started", "round_id": state.round_id})
-    return {"ok": True}
+    return {"ok": True, "round_id": state.round_id, "round_code": state.round_code}
 
 
 @app.post("/api/host/set-public-url")
@@ -644,6 +659,7 @@ class JoinPayload(BaseModel):
     player_id: str | None = None
     name: str
     color: str = "#2563EB"
+    room_code: str = ""
 
 
 @app.post("/api/player/join")
@@ -651,6 +667,13 @@ async def player_join(payload: JoinPayload):
     name = payload.name.strip()[:24]
     if not name:
         raise HTTPException(status_code=400, detail="กรุณาใส่ชื่อเล่นก่อนเข้าเล่นค่ะ")
+
+    submitted_code = payload.room_code.strip().upper()
+    if submitted_code != state.round_code:
+        raise HTTPException(
+            status_code=403,
+            detail="QR Code หรือรหัสรอบไม่ถูกต้อง / หมดอายุแล้ว กรุณาสแกน QR Code รอบใหม่ที่หน้าบูธค่ะ",
+        )
 
     pid = (payload.player_id or "").strip()
     if pid and pid in state.players:
