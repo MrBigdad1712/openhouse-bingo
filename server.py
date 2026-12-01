@@ -271,8 +271,10 @@ async def broadcast_host(payload: dict[str, Any] | None = None) -> None:
     for ws in list(state.host_sockets):
         try:
             if is_audio_event:
+                if ws is not state.primary_host_ws:
+                    continue
                 per_ws = dict(msg)
-                per_ws["should_speak"] = (ws is state.primary_host_ws)
+                per_ws["should_speak"] = True
                 await ws.send_json(per_ws)
             else:
                 await ws.send_json(msg)
@@ -361,7 +363,12 @@ async def perform_draw() -> None:
 
 @app.get("/health")
 async def health_check():
-    return {"ok": True, "players": len(state.players), "round": state.round_id}
+    return {
+        "ok": True,
+        "players": len(state.players),
+        "hosts": len(state.host_sockets),
+        "round": state.round_id,
+    }
 
 
 @app.get("/")

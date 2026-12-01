@@ -1804,6 +1804,11 @@
       const pct = h.total_pool > 0 ? Math.min(100, Math.round((h.total_called / h.total_pool) * 100)) : 0;
       $('drawProgressBar').style.width = `${pct}%`;
 
+      if (!h.is_spinning && state.spinInterval) {
+        clearInterval(state.spinInterval);
+        state.spinInterval = null;
+      }
+
       if (!h.is_spinning && !state.spinInterval) {
         const center = $('stageCenter');
         if (h.current_item) {
