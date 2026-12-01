@@ -73,6 +73,7 @@ class GameState:
         self.winners: list[dict[str, Any]] = []
 
         self.host_sockets: set[WebSocket] = set()
+        self.primary_host_ws: WebSocket | None = None
         self.player_sockets: dict[str, set[WebSocket]] = {}
 
         self.port: int = int(os.environ.get("PORT") or os.environ.get("BINGO_PORT") or "8080")
@@ -263,14 +264,24 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 async def broadcast_host(payload: dict[str, Any] | None = None) -> None:
     msg = payload or state.host_snapshot()
+    is_audio_event = msg.get("type") in ("item_revealed", "winner_announced")
+    if is_audio_event and state.primary_host_ws not in state.host_sockets:
+        state.primary_host_ws = next(iter(state.host_sockets), None)
     dead: list[WebSocket] = []
     for ws in list(state.host_sockets):
         try:
-            await ws.send_json(msg)
+            if is_audio_event:
+                per_ws = dict(msg)
+                per_ws["should_speak"] = (ws is state.primary_host_ws)
+                await ws.send_json(per_ws)
+            else:
+                await ws.send_json(msg)
         except Exception:
             dead.append(ws)
     for ws in dead:
         state.host_sockets.discard(ws)
+        if state.primary_host_ws is ws:
+            state.primary_host_ws = next(iter(state.host_sockets), None)
 
 
 async def send_to_player(player_id: str, payload: dict[str, Any]) -> None:
@@ -799,14 +810,21 @@ async def player_claim_bingo(payload: BingoPayload):
 async def ws_host(ws: WebSocket):
     await ws.accept()
     state.host_sockets.add(ws)
+    state.primary_host_ws = ws
     try:
         await ws.send_json(state.host_snapshot())
         while True:
-            await ws.receive_text()
+            txt = await ws.receive_text()
+            if txt == "claim_audio":
+                state.primary_host_ws = ws
     except WebSocketDisconnect:
         state.host_sockets.discard(ws)
+        if state.primary_host_ws is ws:
+            state.primary_host_ws = next(iter(state.host_sockets), None)
     except Exception:
         state.host_sockets.discard(ws)
+        if state.primary_host_ws is ws:
+            state.primary_host_ws = next(iter(state.host_sockets), None)
 
 
 @app.websocket("/ws/player/{player_id}")

@@ -1984,15 +1984,17 @@
           state.lastRevealedKey = revealKey;
 
           stopSpeech();
-          playRevealChime();
-          const speech = msg.item?.speech || msg.item?.prompt || '';
-          state.speechStartTimer = setTimeout(() => {
-            state.speechStartTimer = null;
-            speakThai(speech, 2);
-          }, 300);
+          if (msg.should_speak !== false && !document.hidden) {
+            playRevealChime();
+            const speech = msg.item?.speech || msg.item?.prompt || '';
+            state.speechStartTimer = setTimeout(() => {
+              state.speechStartTimer = null;
+              speakThai(speech, 2);
+            }, 300);
+          }
         } else if (msg.type === 'winner_announced') {
           const w = msg.winner;
-          if (w) {
+          if (w && msg.should_speak !== false && !document.hidden) {
             speakThai(`บิงโก! ยินดีด้วยกับ ${w.name} อันดับที่ ${w.rank} ค่ะ`, 1);
           }
         }
@@ -2013,9 +2015,18 @@
 
     async function drawNext() {
       ensureAudioCtx();
+      if (state.ws && state.ws.readyState === WebSocket.OPEN) {
+        try { state.ws.send('claim_audio'); } catch (e) {}
+      }
       stopSpeech();
       await fetch('/api/host/draw', { method: 'POST' });
     }
+
+    window.addEventListener('focus', () => {
+      if (state.ws && state.ws.readyState === WebSocket.OPEN) {
+        try { state.ws.send('claim_audio'); } catch (e) {}
+      }
+    });
 
     function toggleAutoDraw(forceOff = false) {
       if (forceOff || state.autoDrawTimer) {
