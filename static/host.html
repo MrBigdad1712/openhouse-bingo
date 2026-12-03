@@ -1172,31 +1172,17 @@
           </div>
         </div>
 
-        <section class="card">
-          <div class="section-header" style="margin-bottom:10px;">
+        <section class="card" style="background:linear-gradient(145deg,#EFF6FF,#EEF2FF); border-color:#BFDBFE;">
+          <div class="section-header" style="margin-bottom:8px;">
             <h2 class="section-title">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/></svg>
-              สแกน QR เข้าเล่นเกม
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>
+              วิธีเข้าเล่นรอบนี้
             </h2>
-            <button id="btnZoomQr" class="btn btn-secondary" type="button" style="padding:5px 10px; min-height:34px; font-size:0.82rem;">ขยายเต็มจอ</button>
+            <span id="boothTicketPill" class="pill live">เก็บบัตรหน้าบูธ</span>
           </div>
-
-          <div class="qr-box">
-            <div class="qr-img-wrap" id="qrWrap" title="คลิกเพื่อขยาย QR Code">
-              <img id="qrImage" src="/api/qr.png" alt="QR Code สำหรับผู้เล่นสแกนเข้าเกม" />
-            </div>
-            <div class="qr-info">
-              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                <div id="urlBadge" class="pill">ลิงก์ Wi-Fi บูธ</div>
-                <div id="roundCodePill" class="pill warn">รหัสรอบ: ------</div>
-              </div>
-              <div id="activeUrlText" class="url-box">กำลังโหลด URL...</div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button id="btnSwitchUrlMode" class="btn btn-secondary" type="button" style="padding:6px 10px; min-height:36px; font-size:0.82rem; display:none;">สลับ 4G / Wi-Fi</button>
-                <button id="btnCopyUrl" class="btn btn-secondary" type="button" style="padding:6px 10px; min-height:36px; font-size:0.82rem;">คัดลอกลิงก์</button>
-              </div>
-            </div>
-          </div>
+          <p style="font-size:0.95rem; font-weight:600; color:#1E3A8A; line-height:1.5;">
+            ยื่นบัตรที่เจ้าหน้าที่หน้าบูธ เพื่อสแกน <b>QR Code รอบปัจจุบัน</b> บนมือถือเจ้าหน้าที่ได้เลยค่ะ!
+          </p>
         </section>
 
         <section class="card">
@@ -1327,7 +1313,15 @@
         </label>
       </div>
 
-      <div style="margin-top:16px; padding:14px; border-radius:14px; background:#F8FAFC; border:1.5px solid #E2E8F0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+      <div style="margin-top:16px; padding:14px; border-radius:14px; background:#EFF6FF; border:1.5px solid #BFDBFE; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div style="font-weight:700; color:#1E3A8A;">ลิงก์หลังบ้านสำหรับมือถือโฮสต์ (แสดง QR เก็บบัตร)</div>
+          <div id="staffUrlHint" style="font-size:0.85rem; color:#334155; overflow-wrap:anywhere;">เปิด /staff บนมือถือโฮสต์ (รหัส PIN: 1234)</div>
+        </div>
+        <button id="btnCopyStaffUrl" class="btn btn-secondary" type="button">คัดลอกลิงก์ /staff</button>
+      </div>
+
+      <div style="margin-top:12px; padding:14px; border-radius:14px; background:#F8FAFC; border:1.5px solid #E2E8F0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
         <div>
           <div style="font-weight:700;">แคชเสียงพูดเก็บไว้ใช้แบบ Offline</div>
           <div id="precacheStatus" style="font-size:0.85rem; color: var(--color-muted);">กดโหลดครั้งเดียว เผื่อวันงานเน็ตช้าหรือหลุด เสียงยังพูดได้ทันที!</div>
@@ -1878,25 +1872,16 @@
       $('statOneAway').textContent = String(h.one_away_count);
       $('statWinners').textContent = `${h.winners.length}/${h.max_winners}`;
 
-      // QR & URLs (auto-rotates every round!)
-      const rCode = h.round_code || h.urls?.round_code || '';
-      $('roundCodePill').textContent = `รหัสรอบ: ${rCode}`;
-      $('qrZoomCode').textContent = `รหัสรอบ: ${rCode}`;
-      const activeUrl = getActiveDisplayUrl(h.urls, rCode);
-      $('activeUrlText').textContent = activeUrl;
-      $('qrZoomUrl').textContent = activeUrl;
-      const qrSrc = `/api/qr.png?url=${encodeURIComponent(activeUrl)}`;
-      if ($('qrImage').dataset.url !== activeUrl) {
-        $('qrImage').src = qrSrc;
-        $('qrZoomImage').src = qrSrc;
-        $('qrImage').dataset.url = activeUrl;
+      // Booth ticket pill & staff URL hint (QR stays hidden from big screen!)
+      const ticketPill = $('boothTicketPill');
+      if (ticketPill) {
+        ticketPill.textContent = h.status === 'ended' ? 'รอรอบถัดไป' : h.status === 'playing' ? 'กำลังเล่นรอบนี้' : 'เปิดรับผู้เล่นแล้ว';
+        ticketPill.className = h.status === 'ended' ? 'pill warn' : 'pill live';
       }
-      const isCloudHost = !['127.0.0.1', 'localhost'].includes(window.location.hostname);
-      const hasPublic = Boolean(h.urls?.public_url);
-      $('btnSwitchUrlMode').style.display = (!isCloudHost && hasPublic) ? 'inline-flex' : 'none';
-      const isPublicActive = isCloudHost || (hasPublic && activeUrl === h.urls.public_url);
-      $('urlBadge').textContent = isPublicActive ? 'ลิงก์ออนไลน์ 4G/5G' : 'ลิงก์ Wi-Fi บูธ';
-      $('urlBadge').className = isPublicActive ? 'pill live' : 'pill';
+      const staffHint = $('staffUrlHint');
+      if (staffHint) {
+        staffHint.textContent = `${window.location.origin}/staff (PIN เริ่มต้น: 1234)`;
+      }
 
       // Winners
       $('winnersCountPill').textContent = `${h.winners.length} / ${h.max_winners}`;
@@ -2112,26 +2097,13 @@
       speakThai('เริ่มรอบใหม่แล้วค่ะ กรุณาสแกนคิวอาร์โค้ดใหม่หน้าบูธได้เลยค่ะ', 1);
     });
 
-    $('btnSwitchUrlMode').addEventListener('click', () => {
-      if (!state.host?.urls) return;
-      const current = getActiveDisplayUrl(state.host.urls);
-      state.urlPreference = (current === state.host.urls.public_url) ? 'local' : 'public';
-      renderHost(state.host);
-    });
-
-    $('btnCopyUrl').addEventListener('click', async () => {
-      const url = getActiveDisplayUrl(state.host?.urls);
+    $('btnCopyStaffUrl')?.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(url);
-        $('btnCopyUrl').textContent = 'คัดลอกแล้ว!';
-        setTimeout(() => { $('btnCopyUrl').textContent = 'คัดลอกลิงก์'; }, 1500);
+        await navigator.clipboard.writeText(`${window.location.origin}/staff`);
+        $('btnCopyStaffUrl').textContent = 'คัดลอกแล้ว!';
+        setTimeout(() => { $('btnCopyStaffUrl').textContent = 'คัดลอกลิงก์ /staff'; }, 1500);
       } catch (e) {}
     });
-
-    $('qrWrap').addEventListener('click', () => $('qrModal').classList.add('open'));
-    $('btnZoomQr').addEventListener('click', () => $('qrModal').classList.add('open'));
-    $('btnCloseQrModal').addEventListener('click', () => $('qrModal').classList.remove('open'));
-    $('qrModal').addEventListener('click', (e) => { if (e.target === $('qrModal')) $('qrModal').classList.remove('open'); });
 
     $('btnOpenSettings').addEventListener('click', () => $('settingsModal').classList.add('open'));
     $('btnCloseSettings').addEventListener('click', () => $('settingsModal').classList.remove('open'));

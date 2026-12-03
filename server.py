@@ -35,6 +35,7 @@ AUDIO_CACHE_DIR = BASE_DIR / "audio_cache"
 AUDIO_CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+STAFF_PIN = os.environ.get("STAFF_PIN", "1234").strip() or "1234"
 
 
 def generate_round_code(length: int = 6) -> str:
@@ -80,6 +81,7 @@ class GameState:
         self.winners: list[dict[str, Any]] = []
 
         self.host_sockets: set[WebSocket] = set()
+        self.staff_sockets: set[WebSocket] = set()
         self.primary_host_ws: WebSocket | None = None
         self.player_sockets: dict[str, set[WebSocket]] = {}
 
@@ -297,6 +299,16 @@ async def broadcast_host(payload: dict[str, Any] | None = None) -> None:
         if state.primary_host_ws is ws:
             state.primary_host_ws = next(iter(state.host_sockets), None)
 
+    if payload is None and state.staff_sockets:
+        dead_staff: list[WebSocket] = []
+        for sws in list(state.staff_sockets):
+            try:
+                await sws.send_json(msg)
+            except Exception:
+                dead_staff.append(sws)
+        for sws in dead_staff:
+            state.staff_sockets.discard(sws)
+
 
 async def send_to_player(player_id: str, payload: dict[str, Any]) -> None:
     sockets = state.player_sockets.get(player_id)
@@ -391,6 +403,31 @@ async def root_player():
 @app.get("/host")
 async def host_page():
     return FileResponse(STATIC_DIR / "host.html")
+
+
+@app.get("/staff")
+async def staff_page():
+    return FileResponse(STATIC_DIR / "staff.html")
+
+
+class StaffPinPayload(BaseModel):
+    pin: str = ""
+
+
+@app.post("/api/staff/verify")
+async def staff_verify(payload: StaffPinPayload):
+    if payload.pin.strip() != STAFF_PIN:
+        raise HTTPException(status_code=403, detail="รหัส PIN ไม่ถูกต้องค่ะ")
+    return {"ok": True, "state": state.host_snapshot()}
+
+
+@app.post("/api/staff/rotate-code")
+async def staff_rotate_code(payload: StaffPinPayload):
+    if payload.pin.strip() != STAFF_PIN:
+        raise HTTPException(status_code=403, detail="รหัส PIN ไม่ถูกต้องค่ะ")
+    state.round_code = generate_round_code()
+    await broadcast_host()
+    return {"ok": True, "round_code": state.round_code, "urls": state.get_urls()}
 
 
 @app.get("/api/qr.png")
@@ -855,6 +892,23 @@ async def ws_host(ws: WebSocket):
         state.host_sockets.discard(ws)
         if state.primary_host_ws is ws:
             state.primary_host_ws = next(iter(state.host_sockets), None)
+
+
+@app.websocket("/ws/staff")
+async def ws_staff(ws: WebSocket, pin: str = Query("")):
+    if pin.strip() != STAFF_PIN:
+        await ws.close(code=1008)
+        return
+    await ws.accept()
+    state.staff_sockets.add(ws)
+    try:
+        await ws.send_json(state.host_snapshot())
+        while True:
+            await ws.receive_text()
+    except WebSocketDisconnect:
+        state.staff_sockets.discard(ws)
+    except Exception:
+        state.staff_sockets.discard(ws)
 
 
 @app.websocket("/ws/player/{player_id}")
