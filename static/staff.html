@@ -299,6 +299,34 @@
       text-align: center;
       margin-top: 10px;
     }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 120;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 22px 20px;
+      width: 100%;
+      max-width: 390px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
   </style>
 </head>
 <body>
@@ -428,6 +456,23 @@
       </div>
     </section>
   </main>
+
+  <!-- Confirm New Round Modal -->
+  <div id="confirmNewRoundModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box">
+      <div style="width:54px; height:54px; margin:0 auto 12px; border-radius:16px; background:#FEE2E2; color:#DC2626; display:grid; place-items:center;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <h2 id="confirmTitle" style="font-size:1.22rem; margin-bottom:6px; color:#0F172A;">ยืนยันเริ่มรอบใหม่?</h2>
+      <p style="font-size:0.92rem; color:#475569; line-height:1.5;">
+        ระบบจะ<b>ดีดผู้เล่นเดิมออกทั้งหมด</b> และ<b>เปลี่ยน QR Code ใหม่</b>ทันที แน่ใจนะคะว่าไม่ได้กดพลาด?
+      </p>
+      <div class="modal-actions">
+        <button id="btnCancelNewRound" class="btn btn-ghost" type="button">ยกเลิก</button>
+        <button id="btnConfirmNewRound" class="btn" type="button" style="background:#DC2626; color:#FFFFFF;">ยืนยันเริ่มใหม่</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const STAFF_PIN_KEY = 'oh_bingo_staff_pin';
@@ -600,14 +645,29 @@
       connectStaffWs();
     }
 
-    async function triggerNewRound() {
-      if (!confirm('เริ่มรอบใหม่? ระบบจะดีดผู้เล่นเดิมออกทั้งหมดและสร้าง QR ใหม่ทันทีค่ะ')) return;
-      const res = await fetch('/api/host/new-round?reset_players=true', { method: 'POST' });
-      if (res.ok) {
-        showToast('เริ่มรอบใหม่ ดีดคนเก่าและเปลี่ยน QR เรียบร้อยแล้ว!');
-        switchTab('qr');
+    function openNewRoundConfirm() {
+      $('confirmNewRoundModal').classList.add('open');
+    }
+
+    async function doConfirmedNewRound() {
+      $('btnConfirmNewRound').disabled = true;
+      try {
+        const res = await fetch('/api/host/new-round?reset_players=true', { method: 'POST' });
+        if (res.ok) {
+          $('confirmNewRoundModal').classList.remove('open');
+          showToast('เริ่มรอบใหม่ ดีดคนเก่าและเปลี่ยน QR เรียบร้อยแล้ว!');
+          switchTab('qr');
+        }
+      } finally {
+        $('btnConfirmNewRound').disabled = false;
       }
     }
+
+    $('btnCancelNewRound').addEventListener('click', () => $('confirmNewRoundModal').classList.remove('open'));
+    $('confirmNewRoundModal').addEventListener('click', (e) => {
+      if (e.target === $('confirmNewRoundModal')) $('confirmNewRoundModal').classList.remove('open');
+    });
+    $('btnConfirmNewRound').addEventListener('click', doConfirmedNewRound);
 
     $('tabBtnRemote').addEventListener('click', () => switchTab('remote'));
     $('tabBtnQr').addEventListener('click', () => switchTab('qr'));
@@ -638,8 +698,8 @@
       await fetch('/api/host/reveal', { method: 'POST' });
     });
 
-    $('btnRemoteNewRound').addEventListener('click', triggerNewRound);
-    $('btnNewRound').addEventListener('click', triggerNewRound);
+    $('btnRemoteNewRound').addEventListener('click', openNewRoundConfirm);
+    $('btnNewRound').addEventListener('click', openNewRoundConfirm);
 
     $('btnRotateCode').addEventListener('click', async () => {
       const res = await fetch('/api/staff/rotate-code', {

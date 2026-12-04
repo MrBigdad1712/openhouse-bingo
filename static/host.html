@@ -1403,6 +1403,23 @@
     </div>
   </div>
 
+  <!-- Confirm New Round Modal -->
+  <div id="confirmNewRoundModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hostConfirmTitle">
+    <div class="modal-card" style="max-width:440px; text-align:center;">
+      <div style="width:56px; height:56px; margin:0 auto 12px; border-radius:16px; background:#FEE2E2; color:#DC2626; display:grid; place-items:center;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <h2 id="hostConfirmTitle" style="font-size:1.3rem; margin-bottom:8px;">ยืนยันเริ่มรอบใหม่?</h2>
+      <p style="font-size:0.95rem; color:var(--color-muted); margin-bottom:20px;">
+        ระบบจะ<b>ดีดผู้เล่นเดิมออกทั้งหมด</b> และ<b>เปลี่ยน QR Code ใหม่</b>ทันที แน่ใจนะคะว่าไม่ได้กดพลาด?
+      </p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button id="btnHostCancelNewRound" class="btn btn-secondary" type="button">ยกเลิก</button>
+        <button id="btnHostConfirmNewRound" class="btn" type="button" style="background:#DC2626; color:#FFFFFF;">ยืนยันเริ่มใหม่</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Remote Double-Press Confirmation Toast -->
   <div id="remoteToast" class="remote-toast" role="status" aria-live="assertive">
     <div id="remoteToastTitle" class="remote-toast-title">กดปุ่มเดิมซ้ำอีกครั้งเพื่อยืนยัน!</div>
@@ -2092,8 +2109,17 @@
       if (e.target === $('winnerSpotlight')) $('winnerSpotlight').classList.remove('open');
     });
 
-    $('btnNewRound').addEventListener('click', async () => {
-      if (!confirm('เริ่มรอบใหม่? ระบบจะดีดผู้เล่นเดิมออกทั้งหมดและเปลี่ยน QR Code ใหม่ทันทีค่ะ')) return;
+    $('btnNewRound').addEventListener('click', () => {
+      $('confirmNewRoundModal').classList.add('open');
+    });
+    $('btnHostCancelNewRound').addEventListener('click', () => {
+      $('confirmNewRoundModal').classList.remove('open');
+    });
+    $('confirmNewRoundModal').addEventListener('click', (e) => {
+      if (e.target === $('confirmNewRoundModal')) $('confirmNewRoundModal').classList.remove('open');
+    });
+    $('btnHostConfirmNewRound').addEventListener('click', async () => {
+      $('confirmNewRoundModal').classList.remove('open');
       ensureAudioCtx();
       stopSpeech();
       state.knownWinnersCount = 0;
