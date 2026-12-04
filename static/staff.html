@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>หลังบ้านโฮสต์ — QR เก็บบัตร Open House Bingo</title>
+  <title>หลังบ้านโฮสต์ — คุมเกม & QR เก็บบัตร</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -29,25 +29,56 @@
         var(--color-bg);
       color: var(--color-text);
       min-height: 100dvh;
-      padding: max(14px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom));
+      padding: max(12px, env(safe-area-inset-top)) 14px max(22px, env(safe-area-inset-bottom));
       touch-action: manipulation;
     }
 
     button, input { font-family: inherit; }
 
     .wrap {
-      max-width: 460px;
+      max-width: 480px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .card {
       background: var(--color-card);
       border-radius: 22px;
-      padding: 20px;
+      padding: 18px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Top Tabs */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .tab-btn {
+      min-height: 44px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: #CBD5E1;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: #0F172A;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
     }
 
     .badge-row {
@@ -63,9 +94,9 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       background: #EFF6FF;
       color: var(--color-primary);
@@ -73,6 +104,57 @@
     }
     .pill.live { background: #ECFDF5; color: #047857; border-color: #6EE7B7; }
     .pill.warn { background: #FEF3C7; color: #B45309; border-color: #FCD34D; }
+
+    /* Remote Stage Display */
+    .remote-stage {
+      background: linear-gradient(145deg, #0F172A, #1E1B4B 60%, #1E3A8A);
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 18px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .remote-current-label {
+      font-size: 0.82rem;
+      color: #93C5FD;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .remote-current-val {
+      font-size: 2.7rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: #FDE68A;
+      word-break: break-word;
+    }
+    .remote-current-val.quiz { font-size: 1.5rem; }
+
+    .btn-draw-big {
+      width: 100%;
+      min-height: 62px;
+      border-radius: 18px;
+      border: 2px solid #FEF3C7;
+      background: linear-gradient(135deg, #FBBF24, #F97316);
+      color: #0F172A;
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.4);
+      transition: transform 0.12s ease;
+    }
+    .btn-draw-big:active:not(:disabled) { transform: scale(0.97); }
+    .btn-draw-big:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
 
     .qr-stage {
       text-align: center;
@@ -82,8 +164,8 @@
       border: 2px solid #E2E8F0;
     }
     .qr-stage img {
-      width: min(270px, 72vw);
-      height: min(270px, 72vw);
+      width: min(260px, 70vw);
+      height: min(260px, 70vw);
       display: block;
       margin: 0 auto 12px;
       border-radius: 16px;
@@ -93,7 +175,7 @@
     }
 
     .round-code {
-      font-size: 1.75rem;
+      font-size: 1.7rem;
       font-weight: 700;
       letter-spacing: 0.16em;
       color: var(--color-primary);
@@ -124,16 +206,17 @@
       min-height: 48px;
       border-radius: 14px;
       border: 2px solid transparent;
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       cursor: pointer;
       transition: transform 0.12s ease;
     }
     .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
     .btn-primary {
       background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
       color: #FFFFFF;
@@ -154,11 +237,24 @@
       border-color: #CBD5E1;
     }
 
+    .winner-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #FEF3C7;
+      border: 1.5px solid #F59E0B;
+      margin-top: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
     .players-wrap {
       display: flex;
       flex-wrap: wrap;
       gap: 7px;
-      max-height: 180px;
+      max-height: 170px;
       overflow-y: auto;
       margin-top: 10px;
     }
@@ -170,14 +266,12 @@
       border-radius: 999px;
       background: #F8FAFC;
       border: 1.5px solid #E2E8F0;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
     }
-    .player-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
+    .player-tag.hot { background: #FEF3C7; border-color: #F59E0B; color: #92400E; }
+    .player-tag.won { background: #ECFDF5; border-color: #10B981; color: #065F46; }
+    .player-dot { width: 10px; height: 10px; border-radius: 50%; }
 
     .pin-input {
       width: 100%;
@@ -215,60 +309,121 @@
         <div style="width:58px; height:58px; margin:0 auto 10px; border-radius:16px; background:linear-gradient(135deg,#2563EB,#7C3AED); color:#fff; display:grid; place-items:center;">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </div>
-        <h1 style="font-size:1.35rem; margin-bottom:4px;">หลังบ้านโฮสต์ (QR เก็บบัตร)</h1>
-        <p style="font-size:0.9rem; color:var(--color-muted);">ใส่รหัส PIN เจ้าหน้าที่เพื่อเปิด QR Code รอบปัจจุบัน</p>
+        <h1 style="font-size:1.35rem; margin-bottom:4px;">หลังบ้านโฮสต์ (คุมเกม & QR)</h1>
+        <p style="font-size:0.9rem; color:var(--color-muted);">ใส่รหัส PIN เจ้าหน้าที่เพื่อคุมเกมและเปิด QR เก็บบัตร</p>
       </div>
 
       <form id="pinForm" style="display:flex; flex-direction:column; gap:12px;">
         <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="10" placeholder="••••" required autocomplete="off" />
-        <button class="btn btn-primary" type="submit">ปลดล็อกเปิด QR</button>
+        <button class="btn btn-primary" type="submit">ปลดล็อกเข้าสู่หลังบ้าน</button>
         <p id="pinError" style="color:#DC2626; font-size:0.88rem; text-align:center; display:none;"></p>
       </form>
     </section>
 
-    <!-- Staff Backstage Dashboard -->
-    <section id="staffApp" style="display:none; flex-direction:column; gap:14px;">
-      <div class="card">
-        <div class="badge-row">
-          <span id="roundPill" class="pill">รอบที่ 1</span>
-          <span id="playerCountPill" class="pill live">ผู้เล่นในห้อง: 0 คน</span>
-        </div>
+    <!-- Staff App -->
+    <section id="staffApp" style="display:none; flex-direction:column; gap:12px;">
+      <div class="tab-bar" role="tablist">
+        <button id="tabBtnRemote" class="tab-btn active" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          รีโมทคุมเกม
+        </button>
+        <button id="tabBtnQr" class="tab-btn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/></svg>
+          QR เก็บบัตร
+        </button>
+      </div>
 
-        <div class="qr-stage">
-          <div style="font-size:0.9rem; font-weight:700; color:var(--color-muted); margin-bottom:10px;">
-            เก็บบัตรแล้วหัน QR นี้ให้ผู้เล่นสแกน
+      <div id="staffToast" class="toast"></div>
+
+      <!-- TAB 1: Remote Game Controls -->
+      <div id="panelRemote" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="card">
+          <div class="badge-row">
+            <span id="remoteRoundPill" class="pill">รอบที่ 1</span>
+            <span id="remoteProgressPill" class="pill warn">ออกแล้ว 0 / 40</span>
+            <span id="remotePlayersPill" class="pill live">0 คน</span>
           </div>
-          <img id="qrImage" src="/api/qr.png" alt="QR Code สำหรับผู้เล่นรอบปัจจุบัน" />
-          <div style="font-size:0.82rem; font-weight:700; color:var(--color-muted);">รหัสรอบปัจจุบัน</div>
-          <div id="roundCodeText" class="round-code">------</div>
-          <div id="activeUrlText" class="url-box">กำลังโหลด...</div>
+
+          <div class="remote-stage">
+            <div id="remoteStageLabel" class="remote-current-label">แต้มปัจจุบันบนจอกลาง</div>
+            <div id="remoteStageValue" class="remote-current-val">พร้อมเริ่ม!</div>
+            <div id="remoteOneAwayNote" style="margin-top:6px; font-size:0.86rem; color:#FCD34D; font-weight:700; display:none;"></div>
+          </div>
+
+          <button id="btnRemoteDraw" class="btn-draw-big" type="button">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+            <span id="btnRemoteDrawText">สุ่มแต้มถัดไป!</span>
+          </button>
+
+          <div class="btn-row-2">
+            <button id="btnRemoteReplay" class="btn btn-ghost" type="button" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              พูดซ้ำที่จอกลาง
+            </button>
+            <button id="btnRemoteReveal" class="btn btn-ghost" type="button" style="display:none;">
+              เปิดเฉลยบนจอ
+            </button>
+            <button id="btnRemoteQuickQr" class="btn btn-ghost" type="button">
+              เปิด QR เก็บบัตร
+            </button>
+          </div>
+
+          <div class="btn-stack" style="margin-top:12px;">
+            <button id="btnRemoteNewRound" class="btn btn-danger" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              เริ่มรอบใหม่ (ดีดคนเก่า + เปลี่ยน QR)
+            </button>
+          </div>
         </div>
 
-        <div id="staffToast" class="toast"></div>
-
-        <div class="btn-stack">
-          <button id="btnRotateCode" class="btn btn-warn" type="button">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            เปลี่ยนรหัส QR กันแชร์ลิงก์ (เก็บคนเดิมไว้)
-          </button>
-
-          <button id="btnNewRound" class="btn btn-danger" type="button">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-            เริ่มรอบใหม่ (ดีดคนเก่าออก + QR ใหม่)
-          </button>
-
-          <button id="btnCopyUrl" class="btn btn-ghost" type="button">คัดลอกลิงก์รอบนี้</button>
+        <div class="card" id="remoteWinnersCard" style="display:none;">
+          <h2 style="font-size:1rem;">ผู้ชนะ BINGO! รอบนี้</h2>
+          <div id="remoteWinnersList"></div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="badge-row" style="margin-bottom:4px;">
-          <h2 style="font-size:1rem;">รายชื่อผู้เล่นที่สแกนเข้ามาแล้ว</h2>
-          <span id="playersSubCount" style="font-size:0.84rem; font-weight:700; color:var(--color-muted);">0 คน</span>
+      <!-- TAB 2: Ticket QR Code -->
+      <div id="panelQr" style="display:none; flex-direction:column; gap:12px;">
+        <div class="card">
+          <div class="badge-row">
+            <span id="roundPill" class="pill">รอบที่ 1</span>
+            <span id="playerCountPill" class="pill live">ผู้เล่นในห้อง: 0 คน</span>
+          </div>
+
+          <div class="qr-stage">
+            <div style="font-size:0.9rem; font-weight:700; color:var(--color-muted); margin-bottom:10px;">
+              เก็บบัตรแล้วหัน QR นี้ให้ผู้เล่นสแกน
+            </div>
+            <img id="qrImage" src="/api/qr.png" alt="QR Code สำหรับผู้เล่นรอบปัจจุบัน" />
+            <div style="font-size:0.82rem; font-weight:700; color:var(--color-muted);">รหัสรอบปัจจุบัน</div>
+            <div id="roundCodeText" class="round-code">------</div>
+            <div id="activeUrlText" class="url-box">กำลังโหลด...</div>
+          </div>
+
+          <div class="btn-stack">
+            <button id="btnRotateCode" class="btn btn-warn" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              เปลี่ยนรหัส QR กันแชร์ลิงก์ (เก็บคนเดิมไว้)
+            </button>
+
+            <button id="btnNewRound" class="btn btn-danger" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              เริ่มรอบใหม่ (ดีดคนเก่าออก + QR ใหม่)
+            </button>
+
+            <button id="btnCopyUrl" class="btn btn-ghost" type="button">คัดลอกลิงก์รอบนี้</button>
+          </div>
         </div>
-        <p style="font-size:0.82rem; color:var(--color-muted);">เทียบจำนวนคนกับจำนวนบัตรที่เก็บได้เลยค่ะ</p>
-        <div id="playersWrap" class="players-wrap">
-          <span style="color:var(--color-muted); font-size:0.88rem;">ยังไม่มีผู้เล่นในรอบนี้</span>
+
+        <div class="card">
+          <div class="badge-row" style="margin-bottom:4px;">
+            <h2 style="font-size:1rem;">รายชื่อผู้เล่นที่สแกนเข้ามาแล้ว</h2>
+            <span id="playersSubCount" style="font-size:0.84rem; font-weight:700; color:var(--color-muted);">0 คน</span>
+          </div>
+          <p style="font-size:0.82rem; color:var(--color-muted);">เทียบจำนวนคนกับจำนวนบัตรที่เก็บได้เลยค่ะ</p>
+          <div id="playersWrap" class="players-wrap">
+            <span style="color:var(--color-muted); font-size:0.88rem;">ยังไม่มีผู้เล่นในรอบนี้</span>
+          </div>
         </div>
       </div>
     </section>
@@ -282,6 +437,7 @@
       wsPingTimer: null,
       host: null,
       toastTimer: null,
+      activeTab: 'remote',
     };
 
     const $ = (id) => document.getElementById(id);
@@ -295,7 +451,16 @@
       el.textContent = text;
       el.style.display = 'block';
       if (st.toastTimer) clearTimeout(st.toastTimer);
-      st.toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+      st.toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
+    }
+
+    function switchTab(tab) {
+      st.activeTab = tab;
+      const isRemote = tab === 'remote';
+      $('panelRemote').style.display = isRemote ? 'flex' : 'none';
+      $('panelQr').style.display = isRemote ? 'none' : 'flex';
+      $('tabBtnRemote').classList.toggle('active', isRemote);
+      $('tabBtnQr').classList.toggle('active', !isRemote);
     }
 
     function getActiveUrl(h) {
@@ -311,6 +476,58 @@
       $('pinScreen').style.display = 'none';
       $('staffApp').style.display = 'flex';
 
+      // Remote tab header & stage
+      $('remoteRoundPill').textContent = `รอบที่ ${h.round_id}`;
+      $('remoteProgressPill').textContent = `ออกแล้ว ${h.total_called} / ${h.total_pool}`;
+      $('remotePlayersPill').textContent = `${h.player_count} คน`;
+
+      const valEl = $('remoteStageValue');
+      valEl.className = h.mode === 'quiz' ? 'remote-current-val quiz' : 'remote-current-val';
+      if (h.is_spinning) {
+        $('remoteStageLabel').textContent = 'จอกลางกำลังหมุนวงล้อ...';
+        valEl.textContent = 'กำลังสุ่ม...';
+      } else if (h.current_item) {
+        $('remoteStageLabel').textContent = h.mode === 'quiz' ? 'โจทย์ล่าสุดบนจอกลาง' : 'แต้มล่าสุดบนจอกลาง';
+        valEl.textContent = h.mode === 'quiz' && h.reveal_answer
+          ? `${h.current_item.prompt} (${h.current_item.answer})`
+          : h.current_item.prompt;
+      } else {
+        $('remoteStageLabel').textContent = 'สถานะรอบปัจจุบัน';
+        valEl.textContent = 'รอสุ่มแต้มแรก';
+      }
+
+      if (h.one_away_count > 0 && h.status === 'playing') {
+        $('remoteOneAwayNote').style.display = 'block';
+        $('remoteOneAwayNote').textContent = `มี ${h.one_away_count} คน รออีกแค่ 1 ช่องจะบิงโก!`;
+      } else {
+        $('remoteOneAwayNote').style.display = 'none';
+      }
+
+      const drawBtn = $('btnRemoteDraw');
+      drawBtn.disabled = h.is_spinning || h.status === 'ended' || h.remaining_count === 0;
+      $('btnRemoteDrawText').textContent = h.status === 'ended'
+        ? 'จบรอบแล้ว (กดเริ่มรอบใหม่ด้านล่าง)'
+        : h.is_spinning
+          ? 'จอกลางกำลังสุ่ม...'
+          : 'สุ่มแต้มถัดไป!';
+
+      $('btnRemoteReplay').disabled = !h.current_item || h.is_spinning;
+      const isQuiz = h.mode === 'quiz' && Boolean(h.current_item);
+      $('btnRemoteReveal').style.display = isQuiz ? 'inline-flex' : 'none';
+      $('btnRemoteQuickQr').style.display = isQuiz ? 'none' : 'inline-flex';
+      $('btnRemoteReveal').textContent = h.reveal_answer ? 'ซ่อนเฉลยบนจอ' : 'เปิดเฉลยบนจอ';
+
+      // Winners card
+      if (h.winners && h.winners.length > 0) {
+        $('remoteWinnersCard').style.display = 'block';
+        $('remoteWinnersList').innerHTML = h.winners.map((w) =>
+          `<div class="winner-item"><span>#${w.rank} ${escapeHtml(w.name)}</span><span class="pill live">BINGO!</span></div>`
+        ).join('');
+      } else {
+        $('remoteWinnersCard').style.display = 'none';
+      }
+
+      // QR tab
       $('roundPill').textContent = `รอบที่ ${h.round_id}`;
       $('playerCountPill').textContent = `ผู้เล่นในห้อง: ${h.player_count} คน`;
       $('playersSubCount').textContent = `${h.player_count} คน`;
@@ -328,9 +545,11 @@
       if (!h.players_preview || h.players_preview.length === 0) {
         $('playersWrap').innerHTML = '<span style="color:var(--color-muted); font-size:0.88rem;">ยังไม่มีผู้เล่นในรอบนี้</span>';
       } else {
-        $('playersWrap').innerHTML = h.players_preview.map((p) =>
-          `<span class="player-tag"><span class="player-dot" style="background:${escapeHtml(p.color)}"></span>${escapeHtml(p.name)}</span>`
-        ).join('');
+        $('playersWrap').innerHTML = h.players_preview.map((p) => {
+          const cls = p.is_winner ? 'player-tag won' : p.one_away ? 'player-tag hot' : 'player-tag';
+          const suffix = p.is_winner ? ` (#${p.win_rank})` : p.one_away ? ' (รอ 1)' : '';
+          return `<span class="${cls}"><span class="player-dot" style="background:${escapeHtml(p.color)}"></span>${escapeHtml(p.name)}${suffix}</span>`;
+        }).join('');
       }
     }
 
@@ -345,7 +564,12 @@
 
       ws.onmessage = (ev) => {
         const msg = JSON.parse(ev.data);
-        if (msg.type === 'host_state') renderStaff(msg);
+        if (msg.type === 'host_state') {
+          renderStaff(msg);
+        } else if (msg.type === 'spin_started' && st.host) {
+          st.host.is_spinning = true;
+          renderStaff(st.host);
+        }
       };
       ws.onopen = () => {
         if (st.wsPingTimer) clearInterval(st.wsPingTimer);
@@ -376,6 +600,19 @@
       connectStaffWs();
     }
 
+    async function triggerNewRound() {
+      if (!confirm('เริ่มรอบใหม่? ระบบจะดีดผู้เล่นเดิมออกทั้งหมดและสร้าง QR ใหม่ทันทีค่ะ')) return;
+      const res = await fetch('/api/host/new-round?reset_players=true', { method: 'POST' });
+      if (res.ok) {
+        showToast('เริ่มรอบใหม่ ดีดคนเก่าและเปลี่ยน QR เรียบร้อยแล้ว!');
+        switchTab('qr');
+      }
+    }
+
+    $('tabBtnRemote').addEventListener('click', () => switchTab('remote'));
+    $('tabBtnQr').addEventListener('click', () => switchTab('qr'));
+    $('btnRemoteQuickQr').addEventListener('click', () => switchTab('qr'));
+
     $('pinForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       $('pinError').style.display = 'none';
@@ -387,6 +624,23 @@
       }
     });
 
+    $('btnRemoteDraw').addEventListener('click', async () => {
+      $('btnRemoteDraw').disabled = true;
+      await fetch('/api/host/draw', { method: 'POST' });
+    });
+
+    $('btnRemoteReplay').addEventListener('click', async () => {
+      const res = await fetch('/api/host/replay-voice', { method: 'POST' });
+      if (res.ok) showToast('สั่งจอกลางพูดแต้มซ้ำแล้วค่ะ');
+    });
+
+    $('btnRemoteReveal').addEventListener('click', async () => {
+      await fetch('/api/host/reveal', { method: 'POST' });
+    });
+
+    $('btnRemoteNewRound').addEventListener('click', triggerNewRound);
+    $('btnNewRound').addEventListener('click', triggerNewRound);
+
     $('btnRotateCode').addEventListener('click', async () => {
       const res = await fetch('/api/staff/rotate-code', {
         method: 'POST',
@@ -395,14 +649,6 @@
       });
       if (res.ok) {
         showToast('เปลี่ยนรหัส QR ใหม่แล้ว! ลิงก์เก่าจะเข้าไม่ได้ (ผู้เล่นเดิมยังอยู่ครบ)');
-      }
-    });
-
-    $('btnNewRound').addEventListener('click', async () => {
-      if (!confirm('เริ่มรอบใหม่? ระบบจะดีดผู้เล่นเดิมออกทั้งหมดและสร้าง QR ใหม่ทันทีค่ะ')) return;
-      const res = await fetch('/api/host/new-round?reset_players=true', { method: 'POST' });
-      if (res.ok) {
-        showToast('เริ่มรอบใหม่ ดีดผู้เล่นเดิมออกและเปลี่ยน QR เรียบร้อยแล้ว!');
       }
     });
 

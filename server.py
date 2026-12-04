@@ -278,7 +278,7 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 async def broadcast_host(payload: dict[str, Any] | None = None) -> None:
     msg = payload or state.host_snapshot()
-    is_audio_event = msg.get("type") in ("item_revealed", "winner_announced")
+    is_audio_event = msg.get("type") in ("item_revealed", "winner_announced", "replay_voice")
     if is_audio_event and state.primary_host_ws not in state.host_sockets:
         state.primary_host_ws = next(iter(state.host_sockets), None)
     dead: list[WebSocket] = []
@@ -299,7 +299,7 @@ async def broadcast_host(payload: dict[str, Any] | None = None) -> None:
         if state.primary_host_ws is ws:
             state.primary_host_ws = next(iter(state.host_sockets), None)
 
-    if payload is None and state.staff_sockets:
+    if (payload is None or msg.get("type") == "spin_started") and state.staff_sockets:
         dead_staff: list[WebSocket] = []
         for sws in list(state.staff_sockets):
             try:
@@ -670,6 +670,17 @@ async def host_toggle_reveal():
         state.reveal_answer = not state.reveal_answer
         await broadcast_all()
     return {"ok": True, "reveal_answer": state.reveal_answer}
+
+
+@app.post("/api/host/replay-voice")
+async def host_replay_voice():
+    if not state.current_item or state.is_spinning:
+        return {"ok": False, "reason": "no_item"}
+    await broadcast_host({
+        "type": "replay_voice",
+        "item": state.current_item,
+    })
+    return {"ok": True}
 
 
 @app.post("/api/host/new-round")

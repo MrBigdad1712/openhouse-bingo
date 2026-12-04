@@ -1996,6 +1996,11 @@
           if (w && msg.should_speak !== false && !document.hidden) {
             speakThai(`บิงโก! ยินดีด้วยกับ ${w.name} อันดับที่ ${w.rank} ค่ะ`, 1);
           }
+        } else if (msg.type === 'replay_voice') {
+          if (msg.should_speak !== false && !document.hidden) {
+            const speech = msg.item?.speech || msg.item?.prompt || '';
+            if (speech) speakThai(speech, 1);
+          }
         }
       };
 
